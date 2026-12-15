@@ -25,6 +25,9 @@
   .hint{color:var(--muted);font-size:14px;margin-top:10px}
   .error{display:none;margin-top:14px;border:1px solid #fecaca;background:#fef2f2;color:#991b1b;border-radius:12px;padding:12px 14px}
   .ok{display:none;margin-top:14px;border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;border-radius:12px;padding:12px 14px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .filter{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:650;font-size:14px;cursor:pointer}
+  .filter[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
   .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;justify-content:space-between}
   .stats{color:var(--muted)}
   .stats b{color:var(--ink);font-size:22px}
@@ -78,8 +81,17 @@
         </div>
         <button class="btn btn-primary" id="presentButton" type="button">Présentation</button>
         <button class="btn btn-ghost" id="refreshButton" type="button">Actualiser</button>
+        <button class="btn btn-ghost" id="exportButton" type="button">Exporter</button>
         <button class="btn btn-ghost" id="logoutButton" type="button">Se déconnecter</button>
       </div>
+    </div>
+    <div class="filters" id="filters">
+      <button class="filter" type="button" data-filter="all" aria-pressed="true">Tout</button>
+      <button class="filter" type="button" data-filter="message" aria-pressed="false">✉️ Messages</button>
+      <button class="filter" type="button" data-filter="citation" aria-pressed="false">💬 Citations</button>
+      <button class="filter" type="button" data-filter="prediction" aria-pressed="false">🔮 Prédictions</button>
+      <button class="filter" type="button" data-filter="photo" aria-pressed="false">📸 Photos</button>
+      <button class="filter" type="button" data-filter="video" aria-pressed="false">🎥 Vidéos</button>
     </div>
     <div class="error" id="adminError"></div>
     <div id="groups"></div>
@@ -93,6 +105,7 @@
   <div class="stage-nav">
     <button class="btn btn-ghost" id="prevButton" type="button">← Précédent</button>
     <button class="btn btn-primary" id="nextButton" type="button">Suivant →</button>
+    <button class="btn btn-ghost" id="shuffleButton" type="button">🔀 Mélanger</button>
     <button class="btn btn-ghost" id="closeStageButton" type="button">Fermer</button>
   </div>
 </div>
@@ -109,6 +122,8 @@
   let session = null;
   let deposits = [];
   let stageIndex = 0;
+  let typeFilter = 'all';
+  let stageList = null;
 
   function saveSession(s){ session = s; localStorage.setItem('capsule209-lou-session', JSON.stringify(s)); }
   function loadSession(){
@@ -187,7 +202,9 @@
 
   function filtered(){
     const q = $('search').value.trim().toLowerCase();
-    return q ? deposits.filter(d => d.prenom.toLowerCase().includes(q)) : deposits;
+    return deposits.filter(d =>
+      (typeFilter === 'all' || d.type === typeFilter) &&
+      (!q || d.prenom.toLowerCase().includes(q)));
   }
   function mediaHtml(d){
     if(!d.mediaUrl) return '';
@@ -199,7 +216,8 @@
     const list = filtered();
     $('totalCount').textContent = deposits.length;
     const names = [...new Set(deposits.map(d => d.prenom))];
-    $('whoCount').textContent = names.length ? names.length + ' élève(s) ont déposé : ' + names.join(', ') : 'Personne n’a encore déposé.';
+    const byType = Object.keys(labels).map(t => icons[t] + ' ' + deposits.filter(d=>d.type===t).length).join(' · ');
+    $('whoCount').textContent = names.length ? names.length + ' élève(s) : ' + names.join(', ') + ' — ' + byType : 'Personne n’a encore déposé.';
     $('emptyBox').hidden = list.length > 0;
     const groups = {};
     list.forEach(d => { (groups[d.prenom] = groups[d.prenom] || []).push(d); });
@@ -229,7 +247,7 @@
   }
 
   function showStage(){
-    const list = filtered();
+    const list = stageList || filtered();
     if(!list.length) return;
     stageIndex = Math.max(0, Math.min(stageIndex, list.length - 1));
     const d = list[stageIndex];
@@ -241,8 +259,17 @@
   }
   $('presentButton').addEventListener('click', ()=>{
     if(!filtered().length) return;
+    stageList = filtered();
     stageIndex = 0; $('stage').classList.add('open'); showStage();
     if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+  });
+  $('shuffleButton').addEventListener('click', ()=>{
+    if(!stageList) return;
+    for(let i = stageList.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [stageList[i], stageList[j]] = [stageList[j], stageList[i]];
+    }
+    stageIndex = 0; showStage();
   });
   $('nextButton').addEventListener('click', ()=>{ stageIndex++; showStage(); });
   $('prevButton').addEventListener('click', ()=>{ stageIndex--; showStage(); });
@@ -257,6 +284,20 @@
     if(e.key === 'Escape') $('closeStageButton').click();
   });
 
+  document.querySelectorAll('[data-filter]').forEach(btn => btn.addEventListener('click', ()=>{
+    typeFilter = btn.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    render();
+  }));
+  $('exportButton').addEventListener('click', ()=>{
+    const data = deposits.map(d => ({prenom:d.prenom, type:d.type, contenu:d.contenu, date:d.created_at, media:d.media_name || null}));
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'capsule-209-depots.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
   $('search').addEventListener('input', render);
   $('refreshButton').addEventListener('click', loadDeposits);
   $('logoutButton').addEventListener('click', ()=>{
@@ -264,6 +305,12 @@
     $('adminCard').hidden = true; $('loginCard').hidden = false;
   });
 
+  const hashParams = new URLSearchParams(location.hash.slice(1));
+  if(hashParams.get('error')){
+    $('loginError').textContent = 'Ce lien ne marche plus (déjà utilisé ou expiré). Redemande-en un nouveau ci-dessus.';
+    $('loginError').style.display = 'block';
+    history.replaceState(null,'',location.pathname);
+  }
   loadSession();
   if(session && session.access_token){
     $('loginCard').hidden = true;
