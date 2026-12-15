@@ -163,9 +163,10 @@
     if(!email.includes('@')){ $('loginError').textContent = 'Entre ton adresse e-mail.'; $('loginError').style.display = 'block'; return; }
     $('loginButton').disabled = true;
     try{
-      const res = await fetch(VAULT.url + '/auth/v1/otp', {
+      const back = 'https://louskyfly.github.io/capsule-209/lou.html';
+      const res = await fetch(VAULT.url + '/auth/v1/otp?redirect_to=' + encodeURIComponent(back), {
         method:'POST', headers:{'apikey':VAULT.anonKey,'Content-Type':'application/json'},
-        body:JSON.stringify({email, create_user:true, options:{email_redirect_to: location.origin + location.pathname}})
+        body:JSON.stringify({email, create_user:true})
       });
       if(!res.ok) throw new Error('otp');
       $('loginOk').textContent = 'Lien envoyé à ' + email + '. Ouvre ta boîte mail, clique le lien, et tu reviendras ici connecté.';
