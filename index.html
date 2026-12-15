@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#f7f7f5">
 <meta name="description" content="Capsule temporelle de la classe 209.">
 <title>Capsule 209</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+
 <style>
   :root{--bg:#f7f7f5;--ink:#111;--muted:#6b7280;--line:#e5e5e0;--blue:#2563eb;--danger:#dc2626}
   *{box-sizing:border-box}
@@ -58,12 +60,34 @@
   .success .big{font-size:40px}
   .success p{color:var(--muted);line-height:1.55}
   @media (max-width:560px){.tabs{grid-template-columns:repeat(3,1fr)}.tab:last-child{grid-column:span 2}section{padding:18px}}
+
+  /* Direction Polaroid */
+  body{background:#e9e1d2;background-image:radial-gradient(rgba(90,70,40,.14) 1px,transparent 1.5px);background-size:16px 16px}
+  .hero{position:relative;margin-bottom:8px}
+  .hero img{width:100%;height:230px;object-fit:cover;object-position:center 30%;display:block;border:10px solid #fff;border-bottom:34px solid #fff;border-radius:6px;box-shadow:0 16px 34px rgba(60,45,20,.28);transform:rotate(-.6deg)}
+  .tape{position:absolute;top:-12px;width:120px;height:28px;background:rgba(245,197,66,.55);border-left:1px dashed rgba(0,0,0,.18);border-right:1px dashed rgba(0,0,0,.18);z-index:2}
+  .tape.left{left:26px;transform:rotate(-38deg)}
+  .tape.right{right:26px;transform:rotate(38deg)}
+  h1{font-family:"Caveat","Segoe Script",cursive;font-size:56px;font-weight:700;letter-spacing:0;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+  section{border:0;border-radius:6px;box-shadow:0 14px 30px rgba(60,45,20,.20);padding-bottom:30px}
+  .item{border:0;border-radius:4px;box-shadow:0 8px 18px rgba(60,45,20,.18);padding-bottom:26px}
+  .item:nth-child(odd){transform:rotate(-1deg)}
+  .item:nth-child(even){transform:rotate(1deg)}
+
+  header{flex-direction:column;align-items:center;gap:2px;margin:14px 0 4px}
+  .tab{background:#f3ead9;border-color:transparent;border-radius:999px}
+  .tab[aria-pressed="true"]{background:#111;border-color:#111}
+  input[type="text"],textarea{background:#faf7f0;border-color:#e7ddcb}
+  .drop{border-color:#d8c9a8;background:#faf7f0}
+  .btn-primary{background:#111}
+  h2{font-family:"Caveat","Segoe Script",cursive;font-size:32px}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="hero"><span class="tape left"></span><span class="tape right"></span><img src="visuel-polaroid.jpg" alt="Mur de photos instantanées de la classe"></div>
   <header>
-    <h1>Capsule 209</h1>
+    <h1>capsule 209</h1>
     <span class="count"><b id="globalCount">…</b> souvenirs scellés</span>
   </header>
 
