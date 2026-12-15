@@ -179,15 +179,58 @@
   let typeFilter = 'all';
   let stageList = null;
 
-  function saveSession(s){ session = s; localStorage.setItem('capsule209-lou-session', JSON.stringify(s)); }
-  function loadSession(){
+  // Connexion persistante : la session est gardée à trois endroits sur
+  // l'appareil (stockage du navigateur, base locale, cookie longue durée)
+  // et renouvelée automatiquement. Lou se connecte une fois, puis reste
+  // connecté à chaque visite sur cet appareil et ce navigateur.
+  function idbSession(mode, value){
+    return new Promise(resolve=>{
+      if(!window.indexedDB) return resolve(null);
+      const req = indexedDB.open('capsule209-lou', 1);
+      req.onupgradeneeded = ()=>req.result.createObjectStore('session');
+      req.onerror = ()=>resolve(null);
+      req.onsuccess = ()=>{
+        try{
+          const store = req.result.transaction('session', mode === 'get' ? 'readonly' : 'readwrite').objectStore('session');
+          const op = mode === 'get' ? store.get('lou') : (mode === 'put' ? store.put(value, 'lou') : store.delete('lou'));
+          op.onsuccess = ()=>resolve(op.result || null);
+          op.onerror = ()=>resolve(null);
+        }catch(e){ resolve(null); }
+      };
+    });
+  }
+  function saveSession(s){
+    session = s;
+    try{ localStorage.setItem('capsule209-lou-session', JSON.stringify(s)); }catch(e){}
+    try{
+      document.cookie = 'capsule209_session=' + encodeURIComponent(JSON.stringify(s)) +
+        '; max-age=' + (365*24*3600) + '; path=/capsule-209/; SameSite=Lax; Secure';
+    }catch(e){}
+    idbSession('put', s);
+  }
+  function clearSession(){
+    session = null;
+    try{ localStorage.removeItem('capsule209-lou-session'); }catch(e){}
+    try{ document.cookie = 'capsule209_session=; max-age=0; path=/capsule-209/; SameSite=Lax; Secure'; }catch(e){}
+    idbSession('delete');
+  }
+  async function loadSession(){
     const hash = new URLSearchParams(location.hash.slice(1));
     if(hash.get('access_token')){
-      saveSession({access_token:hash.get('access_token'), refresh_token:hash.get('refresh_token')});
+      saveSession({access_token:hash.get('access_token'), refresh_token:hash.get('refresh_token'),
+        expires_at:Date.now() + (parseInt(hash.get('expires_in') || '3600', 10) * 1000)});
       history.replaceState(null,'',location.pathname);
       return;
     }
     try{ session = JSON.parse(localStorage.getItem('capsule209-lou-session')); }catch(e){ session = null; }
+    if(!session || !session.access_token){
+      const match = document.cookie.match(/(?:^|;\s*)capsule209_session=([^;]+)/);
+      if(match){ try{ session = JSON.parse(decodeURIComponent(match[1])); }catch(e){ session = null; } }
+    }
+    if(!session || !session.access_token){
+      session = await idbSession('get');
+    }
+    if(session && session.access_token) saveSession(session);
   }
   function headers(extra){
     return Object.assign({'apikey':VAULT.anonKey,'Authorization':'Bearer '+(session ? session.access_token : VAULT.anonKey)}, extra || {});
@@ -200,9 +243,16 @@
     });
     if(!res.ok) return false;
     const data = await res.json();
-    saveSession({access_token:data.access_token, refresh_token:data.refresh_token});
+    saveSession({access_token:data.access_token, refresh_token:data.refresh_token, expires_at:Date.now() + ((data.expires_in || 3600) * 1000)});
     return true;
   }
+  async function ensureFreshSession(){
+    if(session && session.refresh_token && session.expires_at && Date.now() > session.expires_at - 5*60*1000){
+      await refreshToken();
+    }
+  }
+  setInterval(ensureFreshSession, 10*60*1000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) ensureFreshSession(); });
   async function api(path, options){
     let res = await fetch(VAULT.url + path, Object.assign({}, options, {headers:headers(options && options.headers)}));
     if(res.status === 401 && await refreshToken()){
@@ -244,8 +294,11 @@
     $('adminError').style.display = 'none';
     const res = await api('/rest/v1/capsule_deposits?select=*&order=created_at.asc');
     if(!res.ok){
-      $('adminError').textContent = 'Impossible de lire les dépôts. Ta connexion a peut-être expiré : reconnecte-toi avec ton lien e-mail.';
-      $('adminError').style.display = 'block';
+      clearSession();
+      $('adminCard').hidden = true;
+      $('loginCard').hidden = false;
+      $('loginError').textContent = 'Ta connexion a expiré. Redemande un lien ci-dessus : ensuite, tu resteras connecté sur cet appareil.';
+      $('loginError').style.display = 'block';
       return;
     }
     deposits = await res.json();
@@ -415,7 +468,7 @@
   $('search').addEventListener('input', render);
   $('refreshButton').addEventListener('click', loadDeposits);
   $('logoutButton').addEventListener('click', ()=>{
-    localStorage.removeItem('capsule209-lou-session'); session = null;
+    clearSession();
     $('adminCard').hidden = true; $('loginCard').hidden = false;
   });
 
@@ -425,12 +478,15 @@
     $('loginError').style.display = 'block';
     history.replaceState(null,'',location.pathname);
   }
-  loadSession();
-  if(session && session.access_token){
-    $('loginCard').hidden = true;
-    $('adminCard').hidden = false;
-    loadDeposits();
-  }
+  (async ()=>{
+    await loadSession();
+    if(session && session.access_token){
+      await ensureFreshSession();
+      $('loginCard').hidden = true;
+      $('adminCard').hidden = false;
+      loadDeposits();
+    }
+  })();
 })();
 </script>
 </body>
