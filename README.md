@@ -1,38 +1,50 @@
 # Capsule 209 — Machine à remonter le temps
 
-Petite interface de dépôt pour la capsule temporelle de la classe 209.
+La capsule temporelle de la classe 209, et uniquement de la classe 209.
 
-Chaque élève peut déposer, depuis son iPad :
+Site : https://louskyfly.github.io/capsule-209/
 
-- un message à son moi du futur ;
-- une citation ;
-- une prédiction ;
-- une photo ou une image ;
-- une vidéo.
+## Comment les élèves déposent
 
-Chaque dépôt demande aussi si l'élève accepte qu'il passe dans le best-of
-« écran géant / expo », ou s'il doit rester pour la classe seulement.
+Chaque élève remplit son « coffret » avec **autant de choses qu'il veut**,
+de tous les types mélangés :
 
-La révélation n'est pas automatique : c'est lou, le délégué, qui décidera du
-moment d'ouvrir la capsule, en fin d'année.
+- messages à son moi du futur ;
+- citations ;
+- prédictions ;
+- photos et images (plusieurs d'un coup) ;
+- vidéos (plusieurs aussi).
 
-## État actuel : version test
+Il peut retirer un élément avant de sceller, puis il scelle son coffret.
+Il peut revenir déposer d'autres coffrets quand il veut, toute l'année.
 
-Cette première version sert à tester l'interface avec les élèves. Les dépôts
-sont scellés sur l'appareil utilisé (IndexedDB) : on voit seulement le prénom,
-le type de dépôt et la date, jamais le contenu.
+## Le coffre central
 
-**Avant le vrai lancement à toute la classe**, il faut brancher un coffre
-central gratuit (par exemple Supabase ou Firebase) avec une règle simple :
-les élèves peuvent déposer, mais personne ne peut lire les dépôts avant la
-révélation décidée par lou. Sans ça, les dépôts faits sur les iPads des
-élèves ne seront pas collectés au même endroit.
+Les dépôts partent dans un coffre central gratuit (Supabase), en
+**dépôt-seul** :
 
-## Publier avec GitHub Pages
+- les élèves peuvent déposer ;
+- les élèves ne peuvent pas relire les dépôts avec la clé publique du site ;
+- seul lou, connecté avec son e-mail sur la page `lou.html`, peut voir
+  et supprimer les dépôts, pour préparer la révélation ;
+- le site affiche seulement le nombre total de souvenirs scellés ;
+- les photos et vidéos vont dans un espace de stockage privé, lui aussi
+  en dépôt-seul.
 
-Dans le dépôt GitHub : **Settings → Pages → Build and deployment →
-Deploy from a branch → `main` / `(root)`**, puis Save.
+La révélation n'est pas automatique : c'est lou, le délégué, qui décidera
+du moment d'ouvrir la capsule, en fin d'année, en classe, éventuellement
+projetée sur le tableau de la classe.
 
-Le site sera ensuite disponible à l'adresse :
+## Pour lou, le jour de la révélation
 
-`https://louskyfly.github.io/capsule-209/`
+Les dépôts sont dans le projet Supabase `capsule-209` :
+
+- table `capsule_deposits` : prénom, type, texte, chemin du média, date ;
+- bucket privé `capsule-media` : les photos et vidéos.
+
+Ouvre https://louskyfly.github.io/capsule-209/lou.html , entre ton
+e-mail, clique le lien de connexion reçu, et tu verras tous les dépôts,
+groupés par prénom, avec un mode présentation pour le tableau de la
+classe. Tu peux aussi tout récupérer depuis le tableau de bord Supabase. Ne partage jamais la clé `service_role` ni le mot de
+passe de la base : la seule clé dans le site est la clé publique, qui ne
+permet que de déposer.

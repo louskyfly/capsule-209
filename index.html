@@ -4,434 +4,471 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b16">
-<meta name="description" content="Capsule temporelle de la classe 209 : dépose un message, une photo, une citation, une prédiction ou une vidéo, scellés jusqu'à la révélation en fin d'année.">
-<title>Capsule 209 — Machine à remonter le temps</title>
+<meta name="description" content="Capsule temporelle de la classe 209 : dépose autant de messages, photos, citations, prédictions et vidéos que tu veux, scellés jusqu'à la révélation en classe en fin d'année.">
+<title>Capsule 209 — Un message pour nous, plus tard</title>
 <style>
   :root{
-    --bg:#070b16; --panel:#0d1426; --panel2:#111b33; --line:rgba(255,255,255,.12);
-    --text:#f5f7ff; --muted:#a9b4d0; --blue:#3b82f6; --cyan:#38e1ff; --yellow:#ffd60a;
-    --ok:#34d399; --danger:#fb7185; --radius:22px;
+    --bg:#070b16; --ink:#f6f8ff; --muted:#aab6d3; --line:rgba(255,255,255,.13);
+    --panel:rgba(16,25,48,.78); --panel2:rgba(255,255,255,.055);
+    --blue:#3b82f6; --cyan:#46e0ff; --yellow:#ffd60a; --paper:#fff7d6; --danger:#fb7185; --ok:#34d399;
+    --radius:24px;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
-    margin:0; color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+    margin:0;color:var(--ink);min-height:100vh;
+    font-family:"Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
     background:
-      radial-gradient(900px 520px at 85% -10%, rgba(56,225,255,.20), transparent 60%),
-      radial-gradient(800px 500px at -10% 20%, rgba(59,130,246,.22), transparent 60%),
-      radial-gradient(600px 400px at 50% 110%, rgba(255,214,10,.10), transparent 60%),
+      radial-gradient(1000px 560px at 88% -12%,rgba(70,224,255,.22),transparent 62%),
+      radial-gradient(820px 540px at -12% 24%,rgba(59,130,246,.26),transparent 62%),
+      radial-gradient(640px 420px at 55% 112%,rgba(255,214,10,.13),transparent 62%),
       var(--bg);
-    min-height:100vh;
+    overflow-x:hidden;
   }
-  .wrap{max-width:1120px;margin:0 auto;padding:22px 18px 56px}
-  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 2px 20px}
-  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.02em}
-  .brand-mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,var(--blue),var(--cyan));color:#04101f;font-weight:900}
-  .pill{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);border-radius:999px;padding:8px 12px;font-size:13px;white-space:nowrap}
-  .pill strong{color:var(--yellow)}
-  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:stretch}
-  .card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 24px 60px rgba(0,0,0,.35)}
-  .hero-copy{padding:34px}
-  .kicker{color:var(--cyan);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
-  h1{font-size:clamp(38px,6vw,68px);line-height:.98;margin:14px 0 16px;letter-spacing:-.035em}
-  h1 .accent{color:var(--yellow)}
-  .lead{color:var(--muted);font-size:18px;line-height:1.55;max-width:620px;margin:0}
-  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-  .btn{appearance:none;border:0;border-radius:999px;padding:14px 20px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:transform .15s ease,opacity .15s ease}
-  .btn:active{transform:scale(.98)}
-  .btn-primary{background:var(--yellow);color:#171200}
-  .btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line)}
-  .btn[disabled]{opacity:.45;cursor:not-allowed}
-  .capsule-card{padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;position:relative}
-  .capsule-card:before{content:"";position:absolute;inset:auto -30% -55% -30%;height:70%;background:radial-gradient(closest-side,rgba(56,225,255,.28),transparent);filter:blur(8px)}
-  .orb{width:min(250px,62vw);aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;margin:8px 0 18px;
-    background:radial-gradient(circle at 32% 26%,#fff 0 4%,#9beaff 12%,#2f7df6 38%,#0b2a63 68%,#050914 100%);
-    box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 70px rgba(56,225,255,.38),inset -28px -34px 60px rgba(0,0,0,.55);
-    animation:float 5s ease-in-out infinite}
-  .orb:after{content:"209";font-size:58px;font-weight:950;letter-spacing:-.04em;color:white;text-shadow:0 4px 24px rgba(0,0,0,.45)}
-  .ring{position:absolute;width:118%;height:34%;border:3px solid rgba(255,214,10,.85);border-left-color:transparent;border-right-color:transparent;border-radius:50%;transform:rotate(-16deg)}
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-  .capsule-card h2{margin:0 0 8px;font-size:24px;position:relative}
-  .capsule-card p{margin:0;color:var(--muted);line-height:1.5;position:relative;max-width:340px}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
-  .stat{padding:18px}
-  .stat b{display:block;font-size:28px;letter-spacing:-.03em}
-  .stat span{color:var(--muted);font-size:14px;line-height:1.35;display:block;margin-top:4px}
-  main{display:grid;grid-template-columns:1.25fr .75fr;gap:22px;align-items:start;margin-top:22px}
-  .form-card{padding:28px}
-  .side-card{padding:24px;position:sticky;top:18px}
-  h2.section{font-size:30px;letter-spacing:-.03em;margin:0 0 8px}
-  .sub{color:var(--muted);line-height:1.55;margin:0 0 22px}
-  .step{margin-top:26px}
-  .step-title{display:flex;align-items:center;gap:10px;font-weight:900;margin-bottom:12px}
-  .num{width:28px;height:28px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-size:14px;flex:0 0 auto}
-  label{font-weight:750}
-  input[type="text"],textarea,select{
-    width:100%;margin-top:8px;background:#081020;border:1px solid var(--line);color:var(--text);
-    border-radius:16px;padding:15px 16px;font:inherit;outline:none}
-  input[type="text"]:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,225,255,.16)}
-  textarea{min-height:150px;resize:vertical;line-height:1.5}
+  body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.75;
+    background-image:
+      radial-gradient(circle,rgba(255,255,255,.9) 1px,transparent 1.6px),
+      radial-gradient(circle,rgba(70,224,255,.8) 1px,transparent 1.6px),
+      radial-gradient(circle,rgba(255,214,10,.8) 1px,transparent 1.6px);
+    background-size:170px 170px,260px 260px,340px 340px;
+    background-position:12px 30px,90px 120px,180px 60px;}
+  .layout{position:relative;display:grid;grid-template-columns:292px 1fr;min-height:100vh}
+  /* ------- Barre latérale ------- */
+  aside{padding:26px 22px;border-right:1px solid var(--line);background:rgba(5,9,20,.55);backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:22px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .brand-mark{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-weight:950;color:#101400;background:linear-gradient(145deg,var(--yellow),#ffb703);box-shadow:0 10px 28px rgba(255,214,10,.28);transform:rotate(-4deg)}
+  .brand b{font-size:19px;letter-spacing:-.02em;display:block}
+  .brand span{color:var(--muted);font-size:13px}
+  .orb-wrap{text-align:center;padding:8px 0 2px}
+  .orb{width:168px;aspect-ratio:1;margin:0 auto;border-radius:50%;position:relative;display:grid;place-items:center;
+    background:radial-gradient(circle at 32% 24%,#fff 0 4%,#a5ecff 13%,#2f7df6 40%,#0b2a63 70%,#050914 100%);
+    box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 64px rgba(70,224,255,.38),inset -24px -30px 54px rgba(0,0,0,.55);
+    animation:float 5.5s ease-in-out infinite}
+  .orb:after{content:"209";font-size:42px;font-weight:950;letter-spacing:-.04em;text-shadow:0 4px 22px rgba(0,0,0,.5)}
+  .ring{position:absolute;width:122%;height:34%;border:3px solid rgba(255,214,10,.9);border-left-color:transparent;border-right-color:transparent;border-radius:50%;transform:rotate(-16deg)}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  .orb-wrap p{color:var(--muted);line-height:1.5;font-size:14px;margin:16px 4px 0}
+  .kpis{display:grid;gap:12px}
+  .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:15px 16px}
+  .kpi b{font-size:30px;letter-spacing:-.03em;display:block;line-height:1}
+  .kpi b em{font-style:normal;color:var(--yellow)}
+  .kpi span{color:var(--muted);font-size:13px;line-height:1.4;display:block;margin-top:6px}
+  .side-note{margin-top:auto;color:var(--muted);font-size:13px;line-height:1.55;border-top:1px dashed var(--line);padding-top:16px}
+  .side-note strong{color:var(--ink)}
+  /* ------- Contenu ------- */
+  main{padding:34px clamp(18px,4vw,52px) 60px;max-width:1080px;width:100%;margin:0 auto}
+  .kicker{color:var(--cyan);font-weight:850;letter-spacing:.15em;text-transform:uppercase;font-size:12px}
+  h1{font-size:clamp(40px,6vw,72px);line-height:.97;letter-spacing:-.038em;margin:14px 0 16px;max-width:760px}
+  h1 .hl{color:var(--yellow);position:relative;white-space:nowrap}
+  .lead{color:var(--muted);font-size:18px;line-height:1.58;max-width:700px;margin:0}
+  .lead strong{color:var(--ink)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 26px 64px rgba(0,0,0,.36);backdrop-filter:blur(12px)}
+  .composer{margin-top:30px;padding:26px}
+  .row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+  .grow{flex:1;min-width:220px}
+  label{font-weight:780}
+  input[type="text"],textarea{width:100%;margin-top:8px;background:#081020;border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:15px 16px;font:inherit;outline:none}
+  input[type="text"]:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(70,224,255,.16)}
+  textarea{min-height:132px;resize:vertical;line-height:1.55}
   .hint{color:var(--muted);font-size:13px;line-height:1.45;margin-top:8px}
-  .types{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-  .type{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);border-radius:18px;padding:16px 8px;font:inherit;font-weight:800;cursor:pointer;text-align:center}
-  .type .icon{display:block;font-size:26px;margin-bottom:8px}
-  .type[aria-pressed="true"]{background:rgba(255,214,10,.14);border-color:var(--yellow);color:#fff}
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:24px 0 18px}
+  .tab{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:18px;padding:15px 6px;font:inherit;font-weight:830;cursor:pointer;transition:transform .15s ease,background .15s ease}
+  .tab .icon{display:block;font-size:25px;margin-bottom:7px}
+  .tab[aria-pressed="true"]{background:rgba(255,214,10,.15);border-color:var(--yellow);transform:translateY(-2px) rotate(-.6deg)}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .chip{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);border-radius:999px;padding:8px 11px;font:inherit;font-size:13px;cursor:pointer}
-  .chip:hover{color:var(--text);border-color:var(--cyan)}
-  .drop{border:1.5px dashed rgba(56,225,255,.45);background:rgba(56,225,255,.05);border-radius:18px;padding:22px;text-align:center}
+  .chip:hover{color:var(--ink);border-color:var(--cyan)}
+  .drop{border:1.5px dashed rgba(70,224,255,.5);background:rgba(70,224,255,.05);border-radius:18px;padding:24px;text-align:center}
+  .drop p{margin:0 0 14px;color:var(--muted);line-height:1.55}
   .drop input{display:none}
-  .preview{margin-top:14px;display:none}
-  .preview img,.preview video{width:100%;max-height:380px;object-fit:contain;border-radius:16px;background:#000}
-  .choices{display:grid;gap:10px}
-  .choice{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:16px;padding:15px;cursor:pointer}
-  .choice input{margin-top:3px;accent-color:var(--yellow);width:18px;height:18px}
-  .choice small{display:block;color:var(--muted);line-height:1.4;margin-top:3px;font-weight:400}
-  .consent{display:flex;gap:12px;align-items:flex-start;color:var(--muted);line-height:1.45;margin-top:20px}
-  .consent input{margin-top:3px;accent-color:var(--yellow);width:18px;height:18px;flex:0 0 auto}
+  .btn{appearance:none;border:0;border-radius:999px;padding:14px 20px;font:inherit;font-weight:850;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:transform .15s ease,opacity .15s ease}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--yellow);color:#171200}
+  .btn-blue{background:var(--blue);color:white}
+  .btn-ghost{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .add-row{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
   .error{display:none;margin-top:16px;border:1px solid rgba(251,113,133,.5);background:rgba(251,113,133,.10);color:#ffd7de;border-radius:14px;padding:13px 15px;line-height:1.45}
-  .seal{width:100%;margin-top:20px;padding:17px 20px;font-size:17px}
-  .success{display:none;text-align:center;padding:34px 24px}
-  .success .big{font-size:58px}
-  .success h3{font-size:30px;margin:12px 0 8px}
-  .success p{color:var(--muted);line-height:1.55}
-  .code{display:inline-block;margin:14px 0 20px;padding:12px 16px;border:1px dashed rgba(255,214,10,.65);border-radius:14px;color:var(--yellow);font-weight:900;letter-spacing:.06em}
-  .side-card h3{margin:0 0 12px;font-size:21px}
-  .side-card p,.side-card li{color:var(--muted);line-height:1.55}
-  .side-card ul{padding-left:20px;margin:10px 0}
-  .sealed-list{display:grid;gap:10px;margin-top:16px}
-  .sealed{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:15px;padding:13px 14px}
-  .sealed b{display:block}
-  .sealed span{color:var(--muted);font-size:13px}
-  .empty{color:var(--muted);border:1px dashed var(--line);border-radius:15px;padding:15px;line-height:1.45}
-  .notice{border-left:4px solid var(--yellow);background:rgba(255,214,10,.08);padding:14px 15px;border-radius:0 14px 14px 0;color:#fff3b0;line-height:1.5;margin-top:18px}
-  footer{color:var(--muted);text-align:center;padding:30px 10px 0;line-height:1.5;font-size:14px}
-  @media (max-width:860px){
-    .hero,main{grid-template-columns:1fr}
-    .side-card{position:static}
-    .types{grid-template-columns:repeat(3,1fr)}
-    .hero-copy{padding:26px}
-    .form-card{padding:22px}
+  /* ------- Coffret ------- */
+  .coffret{margin-top:22px;padding:26px;position:relative;overflow:hidden}
+  .coffret:before{content:"";position:absolute;inset:auto -20% -70% -20%;height:80%;background:radial-gradient(closest-side,rgba(255,214,10,.16),transparent);pointer-events:none}
+  .coffret-head{display:flex;justify-content:space-between;gap:16px;align-items:start;flex-wrap:wrap;position:relative}
+  h2{font-size:29px;letter-spacing:-.03em;margin:0 0 6px}
+  .sub{color:var(--muted);line-height:1.55;margin:0;max-width:620px}
+  .badge{background:rgba(255,214,10,.14);border:1px solid rgba(255,214,10,.55);color:#ffe97a;border-radius:999px;padding:8px 13px;font-weight:850;white-space:nowrap}
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:20px;position:relative}
+  .item{background:var(--paper);color:#221d08;border-radius:6px 18px 18px 18px;padding:16px;position:relative;box-shadow:0 16px 34px rgba(0,0,0,.32);transform:rotate(-.7deg)}
+  .item:nth-child(even){transform:rotate(.8deg);background:#eaf6ff;color:#0a1c33}
+  .item:before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%) rotate(-2deg);width:74px;height:20px;background:rgba(255,214,10,.75);border-radius:3px}
+  .item .kind{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;opacity:.65;margin:6px 0 8px}
+  .item p{margin:0;line-height:1.5;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+  .item img,.item video{width:100%;height:150px;object-fit:cover;border-radius:12px;background:#000;display:block}
+  .item .cap{margin-top:10px;font-size:14px}
+  .remove{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:white;font-size:16px;cursor:pointer;line-height:1}
+  .empty{border:1.5px dashed var(--line);border-radius:18px;padding:26px;text-align:center;color:var(--muted);line-height:1.55;margin-top:20px;position:relative}
+  .consent{display:flex;gap:12px;align-items:flex-start;color:var(--muted);line-height:1.5;margin-top:22px;position:relative}
+  .consent input{margin-top:3px;accent-color:var(--yellow);width:18px;height:18px;flex:0 0 auto}
+  .seal{width:100%;margin-top:18px;padding:18px 20px;font-size:17px;position:relative}
+  .progress{display:none;margin-top:16px;position:relative}
+  .bar{height:12px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--yellow));transition:width .35s ease}
+  .progress p{color:var(--muted);margin:9px 0 0;font-size:14px}
+  .success{display:none;margin-top:22px;padding:36px 26px;text-align:center}
+  .success .big{font-size:60px}
+  .success h2{margin-top:12px}
+  .success p{color:var(--muted);line-height:1.6;max-width:560px;margin:10px auto 22px}
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+  .how .card{padding:20px}
+  .how .n{width:34px;height:34px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-weight:900;margin-bottom:12px}
+  .how h3{margin:0 0 8px;font-size:18px}
+  .how p{color:var(--muted);line-height:1.55;margin:0;font-size:15px}
+  footer{color:var(--muted);text-align:center;padding:34px 10px 0;font-size:14px;line-height:1.55}
+  .burst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+  .burst i{position:absolute;top:55%;left:50%;width:9px;height:14px;border-radius:3px;animation:pop 1.5s ease-out forwards}
+  @keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr}
+    aside{border-right:0;border-bottom:1px solid var(--line);padding:20px}
+    .orb{width:124px}.orb:after{font-size:32px}
+    .kpis{grid-template-columns:1fr 1fr}
+    .side-note{margin-top:0}
+    main{padding-top:26px}
   }
-  @media (max-width:560px){
-    .wrap{padding:14px 12px 42px}
-    header{align-items:flex-start}
-    .pill{display:none}
-    .stats{grid-template-columns:1fr}
-    .types{grid-template-columns:repeat(2,1fr)}
-    .type:last-child{grid-column:span 2}
+  @media (max-width:600px){
+    .tabs{grid-template-columns:repeat(3,1fr)}
+    .tab:last-child{grid-column:span 2}
+    .how{grid-template-columns:1fr}
+    .composer,.coffret{padding:20px}
     h1{font-size:42px}
+    .kpis{grid-template-columns:1fr}
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand"><span class="brand-mark">209</span><span>Capsule temporelle</span></div>
-    <div class="pill">Révélation : <strong>quand lou le décidera</strong></div>
-  </header>
-
-  <section class="hero">
-    <div class="card hero-copy">
-      <div class="kicker">Classe 209 · Fin d’année</div>
-      <h1>Un message pour <span class="accent">nous, plus tard.</span></h1>
-      <p class="lead">Dépose une photo, une vidéo, une citation, une prédiction ou un message à ton moi du futur. Tout reste scellé. Personne ne pourra le relire avant le grand moment de la révélation, ensemble.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#deposer">Déposer dans la capsule ↓</a>
-        <a class="btn btn-ghost" href="#comment">Comment ça marche ?</a>
-      </div>
+<div class="layout">
+  <aside>
+    <div class="brand">
+      <span class="brand-mark">209</span>
+      <span><b>Capsule 209</b><span>Notre machine à remonter le temps</span></span>
     </div>
-    <div class="card capsule-card" aria-label="Capsule 209 scellée">
+    <div class="orb-wrap">
       <div class="orb"><span class="ring"></span></div>
-      <h2>La capsule est scellée</h2>
-      <p>Elle ne s’ouvrira pas toute seule. C’est lou, le délégué, qui choisira le moment de la révéler à la classe.</p>
+      <p>Elle reste scellée toute l’année. On l’ouvrira ensemble, en classe, sur le tableau, quand lou décidera que c’est le moment.</p>
     </div>
-  </section>
-
-  <section class="stats" aria-label="Résumé">
-    <div class="card stat"><b id="count">0</b><span>dépôt(s) scellé(s) sur cet appareil, pour ce test</span></div>
-    <div class="card stat"><b>5</b><span>façons de déposer : message, citation, prédiction, photo, vidéo</span></div>
-    <div class="card stat"><b>0</b><span>relecture possible avant la révélation</span></div>
-  </section>
+    <div class="kpis">
+      <div class="kpi"><b id="globalCount">…</b><span>souvenirs déjà scellés par la classe</span></div>
+      <div class="kpi"><b><em>∞</em></b><span>autant de choses que tu veux, de tous les types mélangés</span></div>
+      <div class="kpi"><b>🔑</b><span>seul lou peut voir les dépôts, avec sa connexion</span></div>
+    </div>
+    <p class="side-note"><strong>Juste pour notre classe.</strong> Rien ne sort de la 209. Juste nous, en fin d’année, face à ce qu’on était aujourd’hui.</p>
+  </aside>
 
   <main>
-    <section class="card form-card" id="deposer">
-      <div id="formView">
-        <h2 class="section">À toi de déposer</h2>
-        <p class="sub">Prends deux minutes. Écris comme tu es aujourd’hui : c’est exactement ça qui rendra la révélation géniale dans quelques mois.</p>
+    <div class="kicker">Classe 209 · À ouvrir en fin d’année</div>
+    <h1>Un message pour <span class="hl">nous, plus tard.</span></h1>
+    <p class="lead">Remplis ton coffret avec <strong>autant de choses que tu veux</strong> : des messages, des photos, des citations, des prédictions, des vidéos… tout mélangé. Scelle-le, et reviens en ajouter d’autres quand tu veux, toute l’année.</p>
 
-        <form id="capsuleForm" novalidate>
-          <div class="step">
-            <div class="step-title"><span class="num">1</span> Qui dépose ?</div>
-            <label for="name">Ton prénom</label>
-            <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="Ex. Léa">
-            <div class="hint">Il servira à présenter ton dépôt le jour de la révélation.</div>
-          </div>
-
-          <div class="step">
-            <div class="step-title"><span class="num">2</span> Qu’est-ce que tu mets dans la capsule ?</div>
-            <div class="types" role="group" aria-label="Type de dépôt">
-              <button class="type" type="button" data-type="message" aria-pressed="true"><span class="icon">✉️</span>Message</button>
-              <button class="type" type="button" data-type="citation" aria-pressed="false"><span class="icon">💬</span>Citation</button>
-              <button class="type" type="button" data-type="prediction" aria-pressed="false"><span class="icon">🔮</span>Prédiction</button>
-              <button class="type" type="button" data-type="photo" aria-pressed="false"><span class="icon">📸</span>Photo</button>
-              <button class="type" type="button" data-type="video" aria-pressed="false"><span class="icon">🎥</span>Vidéo</button>
-            </div>
-          </div>
-
-          <div class="step" id="textStep">
-            <div class="step-title"><span class="num">3</span> <span id="textTitle">Ton message à ton moi du futur</span></div>
-            <label class="sr-only" for="content" id="contentLabel">Ton message</label>
-            <textarea id="content" maxlength="2000" placeholder="Salut, moi de la fin d’année…"></textarea>
-            <div class="hint"><span id="charCount">0</span> / 2000 caractères</div>
-            <div class="chips" id="promptChips"></div>
-          </div>
-
-          <div class="step" id="mediaStep" hidden>
-            <div class="step-title"><span class="num">3</span> <span id="mediaTitle">Choisis ta photo</span></div>
-            <div class="drop">
-              <p id="mediaHelp" style="margin:0 0 14px;color:var(--muted);line-height:1.5">Choisis une image depuis ton iPad, ou prends-la maintenant.</p>
-              <label class="btn btn-ghost" for="mediaInput" id="mediaButton">Choisir une photo</label>
-              <input id="mediaInput" type="file" accept="image/*">
-              <div class="preview" id="preview"></div>
-            </div>
-            <label for="caption" style="display:block;margin-top:16px">Un petit mot avec ? <span style="color:var(--muted);font-weight:400">(facultatif)</span></label>
-            <input id="caption" type="text" maxlength="180" placeholder="Ex. Notre classe, un mardi comme les autres…">
-          </div>
-
-          <div class="step">
-            <div class="step-title"><span class="num">4</span> Qui pourra le voir à la révélation ?</div>
-            <div class="choices">
-              <label class="choice">
-                <input type="radio" name="visibility" value="classe" checked>
-                <span>Juste la classe 209<small>On le découvrira entre nous, pendant le moment de révélation.</small></span>
-              </label>
-              <label class="choice">
-                <input type="radio" name="visibility" value="ecran-geant">
-                <span>OK pour l’écran géant et l’expo<small>Il pourra aussi passer dans la cour ou au CDI, dans le best-of de la capsule.</small></span>
-              </label>
-            </div>
-          </div>
-
-          <label class="consent">
-            <input id="consent" type="checkbox">
-            <span>Je suis d’accord pour que ce dépôt soit gardé scellé, puis montré à la révélation selon le choix ci-dessus. Je ne mets rien de méchant ni de personnel sur quelqu’un d’autre.</span>
-          </label>
-
-          <div class="error" id="error" role="alert"></div>
-          <button class="btn btn-primary seal" id="sealButton" type="submit">🔒 Sceller mon dépôt</button>
-          <div class="hint" style="text-align:center">Après avoir scellé, tu ne pourras plus le relire ni le modifier ici.</div>
-        </form>
+    <section class="card composer" id="composer">
+      <div class="row">
+        <div class="grow">
+          <label for="name">Ton prénom</label>
+          <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="Ex. Léa">
+        </div>
       </div>
 
-      <div class="success" id="successView" aria-live="polite">
-        <div class="big">🔐</div>
-        <h3>C’est scellé.</h3>
-        <p>Ton dépôt est dans la capsule. Rendez-vous à la révélation, quand lou décidera d’ouvrir la machine à remonter le temps.</p>
-        <div class="code" id="depositCode"></div><br>
-        <button class="btn btn-primary" id="againButton" type="button">Déposer autre chose</button>
+      <div class="tabs" role="group" aria-label="Ajouter dans mon coffret">
+        <button class="tab" type="button" data-type="message" aria-pressed="true"><span class="icon">✉️</span>Message</button>
+        <button class="tab" type="button" data-type="citation" aria-pressed="false"><span class="icon">💬</span>Citation</button>
+        <button class="tab" type="button" data-type="prediction" aria-pressed="false"><span class="icon">🔮</span>Prédiction</button>
+        <button class="tab" type="button" data-type="photo" aria-pressed="false"><span class="icon">📸</span>Photos</button>
+        <button class="tab" type="button" data-type="video" aria-pressed="false"><span class="icon">🎥</span>Vidéos</button>
+      </div>
+
+      <div id="textPane">
+        <label for="content" id="contentLabel">Ton message à ton moi du futur</label>
+        <textarea id="content" maxlength="2000" placeholder="Salut, moi de la fin d’année…"></textarea>
+        <div class="hint"><span id="charCount">0</span> / 2000 caractères · tu pourras en ajouter plein d’autres ensuite</div>
+        <div class="chips" id="promptChips"></div>
+      </div>
+
+      <div id="mediaPane" hidden>
+        <div class="drop">
+          <p id="mediaHelp">Choisis autant de photos que tu veux, d’un coup ou en plusieurs fois.</p>
+          <label class="btn btn-ghost" for="mediaInput" id="mediaButton">Choisir des photos</label>
+          <input id="mediaInput" type="file" accept="image/*" multiple>
+        </div>
+        <label for="caption" style="display:block;margin-top:16px">Un petit mot avec ? <span style="color:var(--muted);font-weight:400">(facultatif, pour celles-ci)</span></label>
+        <input id="caption" type="text" maxlength="180" placeholder="Ex. Notre classe, un mardi comme les autres…">
+      </div>
+
+      <div class="error" id="error" role="alert"></div>
+      <div class="add-row">
+        <button class="btn btn-blue" id="addButton" type="button">＋ Ajouter à mon coffret</button>
+        <span class="hint" style="margin:0">Rien n’est envoyé tant que tu n’as pas scellé.</span>
       </div>
     </section>
 
-    <aside class="card side-card" id="comment">
-      <h3>Comment ça marche ?</h3>
-      <ul>
-        <li>Tu déposes maintenant, depuis ton iPad.</li>
-        <li>Ton dépôt est scellé : pas de relecture, pas de modification.</li>
-        <li>En fin d’année, lou décide du moment et lance la révélation.</li>
-        <li>On revoit tout ensemble, comme un film de notre année.</li>
-      </ul>
+    <section class="card coffret" id="coffret">
+      <div class="coffret-head">
+        <div>
+          <h2>Ton coffret</h2>
+          <p class="sub">Tout ce que tu mets dedans partira dans la capsule quand tu scelleras. Tu peux retirer un élément avant, mais après le scellement, impossible de relire ou de modifier.</p>
+        </div>
+        <span class="badge" id="coffretBadge">0 élément</span>
+      </div>
+      <div class="empty" id="emptyBox">Ton coffret est vide pour l’instant.<br>Ajoute un premier souvenir ci-dessus — un message, une photo, ce que tu veux.</div>
+      <div class="items" id="items"></div>
 
-      <h3 style="margin-top:26px">Déjà scellés ici</h3>
-      <p>On voit seulement qui a déposé, jamais le contenu.</p>
-      <div class="sealed-list" id="sealedList"></div>
+      <label class="consent">
+        <input id="consent" type="checkbox">
+        <span>Je suis d’accord pour que tout ça soit gardé scellé, que lou puisse le voir pour préparer la révélation, puis que ce soit montré à la classe 209. Je ne mets rien de méchant ni de personnel sur quelqu’un d’autre.</span>
+      </label>
+      <button class="btn btn-primary seal" id="sealButton" type="button" disabled>🔒 Sceller mon coffret dans la capsule</button>
+      <div class="progress" id="progress">
+        <div class="bar"><i id="progressBar"></i></div>
+        <p id="progressText">On scelle…</p>
+      </div>
+    </section>
 
+    <section class="card success" id="successBox" aria-live="polite">
+      <div class="big">🔐</div>
+      <h2>C’est scellé, <span id="successName"></span>.</h2>
+      <p id="successText"></p>
+      <button class="btn btn-primary" id="againButton" type="button">Remplir un nouveau coffret</button>
+    </section>
 
-      <div class="notice"><strong>Version test :</strong> pour l’instant, les dépôts restent sur l’appareil utilisé. Avant le vrai lancement à toute la classe, lou branchera le coffre central gratuit pour collecter les dépôts de tous les iPads au même endroit.</div>
-    </aside>
+    <section class="how">
+      <div class="card"><div class="n">1</div><h3>Tu remplis</h3><p>Autant d’éléments que tu veux, tous types mélangés. Aujourd’hui, demain, dans trois mois : reviens quand tu veux.</p></div>
+      <div class="card"><div class="n">2</div><h3>Ça reste scellé</h3><p>Les dépôts partent dans le coffre de la classe. Les élèves ne peuvent pas les relire. Seul lou peut les voir, avec sa connexion, pour préparer la révélation.</p></div>
+      <div class="card"><div class="n">3</div><h3>On révèle ensemble</h3><p>En fin d’année, lou décide du moment. On projette tout sur le tableau de la classe et on revoit notre année, ensemble.</p></div>
+    </section>
+
+    <footer>Capsule 209 · Un projet de lou, délégué de la classe · Juste pour la 209</footer>
   </main>
-
-  <footer>Capsule 209 · Un projet de lou, délégué de la classe · Tout gratuit, pensé pour les iPads de la classe</footer>
 </div>
 
 <script>
 (() => {
-  const DB_NAME = 'capsule-209';
-  const STORE = 'deposits';
+  // Coffre central de la classe (dépôt-seul : on peut déposer, jamais relire).
+  const VAULT = {
+    url: "https://zjpxruwhecvrarplkikb.supabase.co",
+    anonKey: "sb_publishable_peYWdJYmpNowweSWMqD8MQ_UU4UrU8H"
+  };
   const labels = {message:'Message', citation:'Citation', prediction:'Prédiction', photo:'Photo', video:'Vidéo'};
   const icons = {message:'✉️', citation:'💬', prediction:'🔮', photo:'📸', video:'🎥'};
   const textConfig = {
-    message:{title:'Ton message à ton moi du futur', placeholder:'Salut, moi de la fin d’année…', prompts:['Ce que j’espère pour cette année…','Un truc que je ne veux pas oublier…','Aujourd’hui, je me sens…']},
-    citation:{title:'Ta citation', placeholder:'« … »', prompts:['Une phrase de prof qu’on entend tout le temps…','La phrase de la classe en ce moment…','Une citation qui me représente…']},
-    prediction:{title:'Ta prédiction', placeholder:'Je prédis que d’ici la fin de l’année…', prompts:['Qui aura le plus changé ?','Quel sera notre plus gros fou rire ?','Quelle phrase entendra-t-on 100 fois ?','Qui finira délégué l’an prochain ?']}
+    message:{label:'Ton message à ton moi du futur', placeholder:'Salut, moi de la fin d’année…',
+      prompts:['Ce que j’espère pour cette année…','Un truc que je ne veux pas oublier…','Aujourd’hui, je me sens…','À moi, dans quelques mois :']},
+    citation:{label:'Ta citation', placeholder:'« … »',
+      prompts:['Une phrase de prof qu’on entend tout le temps…','La phrase de la classe en ce moment…','Une citation qui me représente…']},
+    prediction:{label:'Ta prédiction', placeholder:'Je prédis que d’ici la fin de l’année…',
+      prompts:['Qui aura le plus changé ?','Quel sera notre plus gros fou rire ?','Quelle phrase entendra-t-on 100 fois ?','Qui finira délégué l’an prochain ?']}
   };
   let selectedType = 'message';
-  let selectedFile = null;
+  let pendingFiles = [];
+  let coffret = [];
 
   const $ = (id) => document.getElementById(id);
-  const form = $('capsuleForm');
+  const escapeHtml = (v) => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const vaultReady = () => VAULT.url && VAULT.anonKey && !VAULT.anonKey.includes('XXXX');
 
-  function openDB(){
-    return new Promise((resolve,reject)=>{
-      const req = indexedDB.open(DB_NAME,1);
-      req.onupgradeneeded = () => req.result.createObjectStore(STORE,{keyPath:'id'});
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
+  function showError(msg){
+    const box = $('error'); box.textContent = msg; box.style.display = 'block';
+    box.scrollIntoView({behavior:'smooth', block:'center'});
   }
-  async function addDeposit(deposit){
-    const db = await openDB();
-    return new Promise((resolve,reject)=>{
-      const tx = db.transaction(STORE,'readwrite');
-      tx.objectStore(STORE).add(deposit);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-  }
-  async function listDeposits(){
-    const db = await openDB();
-    return new Promise((resolve,reject)=>{
-      const req = db.transaction(STORE,'readonly').objectStore(STORE).getAll();
-      req.onsuccess = () => resolve(req.result.sort((a,b)=>b.createdAt-a.createdAt));
-      req.onerror = () => reject(req.error);
-    });
-  }
-  function escapeHtml(value){
-    return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  }
-  async function refreshList(){
+  function clearError(){ $('error').style.display = 'none'; }
+
+  async function refreshGlobalCount(){
+    if(!vaultReady()){ $('globalCount').textContent = '—'; return; }
     try{
-      const deposits = await listDeposits();
-      $('count').textContent = deposits.length;
-      $('sealedList').innerHTML = deposits.length ? deposits.slice(0,12).map(d => {
-        const date = new Date(d.createdAt).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
-        return `<div class="sealed"><b>${icons[d.type] || '🔒'} ${escapeHtml(d.name)} · ${labels[d.type] || 'Dépôt'}</b><span>Scellé le ${date} · ${d.visibility === 'ecran-geant' ? 'écran géant OK' : 'classe seulement'}</span></div>`;
-      }).join('') : '<div class="empty">Rien pour le moment. Le premier dépôt peut être le tien.</div>';
-    }catch(e){
-      $('sealedList').innerHTML = '<div class="empty">Impossible de lire les dépôts de cet appareil.</div>';
-    }
+      const res = await fetch(VAULT.url + '/rest/v1/rpc/capsule_count', {
+        method:'POST',
+        headers:{'apikey':VAULT.anonKey,'Authorization':'Bearer '+VAULT.anonKey,'Content-Type':'application/json'},
+        body:'{}'
+      });
+      if(!res.ok) throw new Error('count');
+      $('globalCount').textContent = await res.json();
+    }catch(e){ $('globalCount').textContent = '…'; }
   }
+
   function setType(type){
-    selectedType = type;
-    document.querySelectorAll('.type').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.type === type)));
+    selectedType = type; clearError();
+    document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type === type)));
     const isMedia = type === 'photo' || type === 'video';
-    $('textStep').hidden = isMedia;
-    $('mediaStep').hidden = !isMedia;
-    $('error').style.display = 'none';
+    $('textPane').hidden = isMedia;
+    $('mediaPane').hidden = !isMedia;
+    pendingFiles = []; $('mediaInput').value = '';
     if(!isMedia){
       const cfg = textConfig[type];
-      $('textTitle').textContent = cfg.title;
+      $('contentLabel').textContent = cfg.label;
       $('content').placeholder = cfg.placeholder;
       $('promptChips').innerHTML = cfg.prompts.map(p=>`<button class="chip" type="button">${escapeHtml(p)}</button>`).join('');
-      document.querySelectorAll('.chip').forEach(chip => chip.addEventListener('click',()=>{
+      document.querySelectorAll('.chip').forEach(chip => chip.addEventListener('click', ()=>{
         const box = $('content');
         box.value = (box.value ? box.value.trim() + '\n' : '') + chip.textContent.replace('…','') + ' ';
         box.focus(); updateCount();
       }));
+    }else if(type === 'photo'){
+      $('mediaHelp').textContent = 'Choisis autant de photos ou d’images que tu veux, d’un coup ou en plusieurs fois.';
+      $('mediaButton').textContent = 'Choisir des photos';
+      $('mediaInput').accept = 'image/*';
     }else{
-      selectedFile = null;
-      $('mediaInput').value = '';
-      $('preview').style.display = 'none';
-      $('preview').innerHTML = '';
-      if(type === 'photo'){
-        $('mediaTitle').textContent = 'Choisis ta photo ou ton image';
-        $('mediaHelp').textContent = 'Choisis une image depuis ton iPad, ou prends-la maintenant.';
-        $('mediaButton').textContent = 'Choisir une photo';
-        $('mediaInput').accept = 'image/*';
-      }else{
-        $('mediaTitle').textContent = 'Enregistre ou choisis ta vidéo';
-        $('mediaHelp').textContent = 'Le plus simple : 30 secondes face caméra. « Salut, moi de la fin d’année… »';
-        $('mediaButton').textContent = 'Enregistrer / choisir une vidéo';
-        $('mediaInput').accept = 'video/*';
-      }
+      $('mediaHelp').textContent = 'Enregistre ou choisis tes vidéos. Le plus simple : 30 secondes face caméra, « Salut, moi de la fin d’année… »';
+      $('mediaButton').textContent = 'Enregistrer / choisir des vidéos';
+      $('mediaInput').accept = 'video/*';
     }
   }
   function updateCount(){ $('charCount').textContent = $('content').value.length; }
-  function showError(message){
-    const box = $('error');
-    box.textContent = message;
-    box.style.display = 'block';
-    box.scrollIntoView({behavior:'smooth',block:'center'});
-  }
-  function makeCode(){
-    const part = Math.random().toString(36).slice(2,6).toUpperCase();
-    return `CAP-209-${part}`;
+
+  function renderCoffret(){
+    const n = coffret.length;
+    $('coffretBadge').textContent = n + (n > 1 ? ' éléments' : ' élément');
+    $('emptyBox').style.display = n ? 'none' : 'block';
+    $('sealButton').disabled = n === 0;
+    $('sealButton').textContent = n
+      ? `🔒 Sceller mon coffret (${n} élément${n>1?'s':''}) dans la capsule`
+      : '🔒 Sceller mon coffret dans la capsule';
+    $('items').innerHTML = coffret.map(item => {
+      let body = '';
+      if(item.file){
+        body = item.type === 'photo'
+          ? `<img alt="Photo de ton coffret" src="${item.previewUrl}">`
+          : `<video controls playsinline src="${item.previewUrl}"></video>`;
+        if(item.content) body += `<p class="cap">${escapeHtml(item.content)}</p>`;
+      }else{
+        body = `<p>${escapeHtml(item.content)}</p>`;
+      }
+      return `<article class="item"><button class="remove" type="button" data-remove="${item.id}" aria-label="Retirer">×</button><div class="kind">${icons[item.type]} ${labels[item.type]}</div>${body}</article>`;
+    }).join('');
+    document.querySelectorAll('[data-remove]').forEach(btn => btn.addEventListener('click', ()=>{
+      const item = coffret.find(i => i.id === btn.dataset.remove);
+      if(item && item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      coffret = coffret.filter(i => i.id !== btn.dataset.remove);
+      renderCoffret();
+    }));
   }
 
-  document.querySelectorAll('.type').forEach(btn => btn.addEventListener('click',()=>setType(btn.dataset.type)));
-  $('content').addEventListener('input',updateCount);
-  $('mediaInput').addEventListener('change',()=>{
-    const file = $('mediaInput').files[0];
-    selectedFile = file || null;
-    const preview = $('preview');
-    preview.innerHTML = '';
-    preview.style.display = 'none';
-    if(!file) return;
-    const url = URL.createObjectURL(file);
-    preview.innerHTML = selectedType === 'photo'
-      ? `<img alt="Aperçu de ta photo" src="${url}">`
-      : `<video controls playsinline src="${url}"></video>`;
-    preview.style.display = 'block';
+  $('mediaInput').addEventListener('change', ()=>{
+    pendingFiles = [...$('mediaInput').files];
+    if(pendingFiles.length){
+      $('mediaHelp').textContent = pendingFiles.length + (selectedType === 'photo' ? ' photo(s) prête(s)' : ' vidéo(s) prête(s)') + ' — clique sur « Ajouter à mon coffret ». Tu pourras en rajouter d’autres après.';
+    }
   });
 
-  form.addEventListener('submit', async (event)=>{
-    event.preventDefault();
-    const name = $('name').value.trim();
-    const visibility = document.querySelector('input[name="visibility"]:checked').value;
-    if(!name) return showError('Il manque ton prénom : on veut savoir qui a laissé ce souvenir.');
-    if(!$('consent').checked) return showError('Coche la case d’accord, puis on scelle.');
-    let content = '';
-    let media = null;
+  $('addButton').addEventListener('click', ()=>{
+    clearError();
     if(selectedType === 'photo' || selectedType === 'video'){
-      if(!selectedFile) return showError(selectedType === 'photo' ? 'Choisis d’abord une photo ou une image.' : 'Enregistre ou choisis d’abord une vidéo.');
-      const max = selectedType === 'photo' ? 15*1024*1024 : 80*1024*1024;
-      if(selectedFile.size > max) return showError('Ce fichier est trop gros pour la capsule. Essaie une vidéo plus courte ou une image plus légère.');
-      content = $('caption').value.trim();
-      media = selectedFile;
+      if(!pendingFiles.length) return showError(selectedType === 'photo' ? 'Choisis d’abord une ou plusieurs photos.' : 'Enregistre ou choisis d’abord une ou plusieurs vidéos.');
+      const max = selectedType === 'photo' ? 20*1024*1024 : 40*1024*1024;
+      const tooBig = pendingFiles.find(f => f.size > max);
+      if(tooBig) return showError('« ' + tooBig.name + ' » est trop gros pour la capsule. Essaie une vidéo plus courte ou une image plus légère.');
+      const caption = $('caption').value.trim();
+      pendingFiles.forEach(file => coffret.push({
+        id: Math.random().toString(36).slice(2), type:selectedType, content:caption,
+        file, previewUrl: URL.createObjectURL(file)
+      }));
+      pendingFiles = []; $('mediaInput').value = ''; $('caption').value = '';
+      setType(selectedType);
     }else{
-      content = $('content').value.trim();
-      if(content.length < 3) return showError('Écris un petit quelque chose avant de sceller.');
+      const content = $('content').value.trim();
+      if(content.length < 3) return showError('Écris un petit quelque chose avant de l’ajouter à ton coffret.');
+      coffret.push({id: Math.random().toString(36).slice(2), type:selectedType, content, file:null});
+      $('content').value = ''; updateCount();
     }
+    renderCoffret();
+    $('coffret').scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
+
+  async function uploadMedia(name, item){
+    const ext = (item.file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const path = encodeURIComponent(name) + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,9) + '.' + ext;
+    const res = await fetch(VAULT.url + '/storage/v1/object/capsule-media/' + path, {
+      method:'POST',
+      headers:{'apikey':VAULT.anonKey,'Authorization':'Bearer '+VAULT.anonKey,'Content-Type':item.file.type || 'application/octet-stream','x-upsert':'false'},
+      body:item.file
+    });
+    if(!res.ok) throw new Error('upload');
+    return path;
+  }
+  async function insertDeposit(name, item, mediaPath){
+    const res = await fetch(VAULT.url + '/rest/v1/capsule_deposits', {
+      method:'POST',
+      headers:{'apikey':VAULT.anonKey,'Authorization':'Bearer '+VAULT.anonKey,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({prenom:name, type:item.type, contenu:item.content || '', media_path:mediaPath || null, media_name:item.file ? item.file.name : null})
+    });
+    if(!res.ok) throw new Error('insert');
+  }
+
+  function burst(){
+    const box = document.createElement('div'); box.className = 'burst';
+    const colors = ['#ffd60a','#46e0ff','#3b82f6','#ffffff'];
+    for(let i=0;i<70;i++){
+      const p = document.createElement('i');
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty('--x', (Math.random()*720-360) + 'px');
+      p.style.setProperty('--y', (Math.random()*-520+120) + 'px');
+      p.style.setProperty('--r', (Math.random()*720-360) + 'deg');
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(()=>box.remove(), 1700);
+  }
+
+  $('sealButton').addEventListener('click', async ()=>{
+    clearError();
+    const name = $('name').value.trim();
+    if(!name) return showError('Il manque ton prénom : on veut savoir qui a laissé ces souvenirs.');
+    if(!coffret.length) return showError('Ton coffret est vide : ajoute au moins un souvenir.');
+    if(!$('consent').checked) return showError('Coche la case d’accord, puis on scelle.');
+    if(!vaultReady()) return showError('Le coffre de la classe n’est pas encore branché. Préviens lou, et garde ton coffret ouvert en attendant.');
+    localStorage.setItem('capsule209-prenom', name);
     const button = $('sealButton');
     button.disabled = true;
-    button.textContent = 'On scelle…';
+    $('progress').style.display = 'block';
+    const total = coffret.length;
+    let done = 0;
     try{
-      const code = makeCode();
-      await addDeposit({
-        id: code + '-' + Date.now(),
-        code, name, type:selectedType, content, media,
-        mediaName: media ? media.name : '',
-        mediaType: media ? media.type : '',
-        visibility, createdAt: Date.now()
-      });
-      $('depositCode').textContent = code;
-      $('formView').style.display = 'none';
-      $('successView').style.display = 'block';
-      await refreshList();
-      $('successView').scrollIntoView({behavior:'smooth',block:'center'});
+      for(const item of [...coffret]){
+        $('progressText').textContent = `On scelle… ${done} / ${total}`;
+        $('progressBar').style.width = Math.round(done/total*100) + '%';
+        const mediaPath = item.file ? await uploadMedia(name, item) : null;
+        await insertDeposit(name, item, mediaPath);
+        if(item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+        coffret = coffret.filter(i => i.id !== item.id);
+        done++;
+        renderCoffret();
+      }
+      $('progressBar').style.width = '100%';
+      $('progressText').textContent = `C’est fait : ${total} élément${total>1?'s':''} scellé${total>1?'s':''}.`;
+      $('successName').textContent = name;
+      $('successText').textContent = `${total} souvenir${total>1?'s':''} de plus dans la capsule de la 209. Les autres élèves ne pourront pas les relire avant la révélation en classe, quand lou décidera. Tu peux revenir en déposer d’autres quand tu veux, toute l’année.`;
+      $('successBox').style.display = 'block';
+      $('consent').checked = false;
+      burst();
+      refreshGlobalCount();
+      $('successBox').scrollIntoView({behavior:'smooth', block:'center'});
     }catch(e){
-      showError('Oups, le dépôt n’a pas pu être scellé sur cet appareil. Réessaie, ou préviens lou.');
+      showError(done
+        ? `Une partie est scellée (${done} / ${total}), mais la suite a coincé. Vérifie ta connexion et réessaie de sceller ce qui reste dans ton coffret.`
+        : 'Oups, ça n’a pas pu partir dans le coffre. Vérifie ta connexion et réessaie — ton coffret est toujours là.');
     }finally{
-      button.disabled = false;
-      button.textContent = '🔒 Sceller mon dépôt';
+      button.disabled = coffret.length === 0;
+      setTimeout(()=>{ $('progress').style.display = 'none'; }, 2600);
     }
   });
 
-  $('againButton').addEventListener('click',()=>{
-    form.reset();
-    selectedFile = null;
-    $('preview').innerHTML = '';
-    $('preview').style.display = 'none';
-    updateCount();
-    setType('message');
-    $('successView').style.display = 'none';
-    $('formView').style.display = 'block';
-    $('name').focus();
+  $('againButton').addEventListener('click', ()=>{
+    $('successBox').style.display = 'none';
+    $('composer').scrollIntoView({behavior:'smooth'});
   });
 
-
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', ()=>setType(b.dataset.type)));
+  $('content').addEventListener('input', updateCount);
+  const savedName = localStorage.getItem('capsule209-prenom');
+  if(savedName) $('name').value = savedName;
   setType('message');
-  refreshList();
+  renderCoffret();
+  refreshGlobalCount();
 })();
 </script>
 </body>

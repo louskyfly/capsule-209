@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b16">
+<title>Capsule 209 — Espace de lou</title>
+<style>
+  :root{--bg:#070b16;--ink:#f6f8ff;--muted:#aab6d3;--line:rgba(255,255,255,.13);--panel:rgba(16,25,48,.82);--blue:#3b82f6;--cyan:#46e0ff;--yellow:#ffd60a;--paper:#fff7d6;--danger:#fb7185}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);min-height:100vh;font-family:"Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+    background:radial-gradient(1000px 560px at 88% -12%,rgba(70,224,255,.20),transparent 62%),radial-gradient(820px 540px at -12% 24%,rgba(59,130,246,.24),transparent 62%),var(--bg)}
+  .wrap{max-width:1120px;margin:0 auto;padding:30px 18px 60px}
+  .kicker{color:var(--cyan);font-weight:850;letter-spacing:.15em;text-transform:uppercase;font-size:12px}
+  h1{font-size:clamp(36px,6vw,60px);letter-spacing:-.035em;line-height:1;margin:12px 0 14px}
+  h1 .hl{color:var(--yellow)}
+  .lead{color:var(--muted);font-size:17px;line-height:1.58;max-width:700px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:0 26px 64px rgba(0,0,0,.36);padding:26px;margin-top:24px}
+  label{font-weight:780}
+  input[type="email"],input[type="search"]{width:100%;margin-top:8px;background:#081020;border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:15px 16px;font:inherit;outline:none}
+  input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(70,224,255,.16)}
+  .btn{appearance:none;border:0;border-radius:999px;padding:14px 20px;font:inherit;font-weight:850;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+  .btn-primary{background:var(--yellow);color:#171200}
+  .btn-ghost{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line)}
+  .btn-danger{background:rgba(251,113,133,.14);color:#ffd7de;border:1px solid rgba(251,113,133,.5)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+  .grow{flex:1;min-width:220px}
+  .hint{color:var(--muted);font-size:14px;line-height:1.5;margin-top:10px}
+  .error{display:none;margin-top:16px;border:1px solid rgba(251,113,133,.5);background:rgba(251,113,133,.10);color:#ffd7de;border-radius:14px;padding:13px 15px;line-height:1.45}
+  .ok{display:none;margin-top:16px;border:1px solid rgba(52,211,153,.5);background:rgba(52,211,153,.10);color:#c9f7e3;border-radius:14px;padding:13px 15px;line-height:1.45}
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;justify-content:space-between}
+  .stats{color:var(--muted);line-height:1.5}
+  .stats b{color:var(--ink);font-size:22px}
+  .group{margin-top:34px}
+  .group h2{font-size:28px;letter-spacing:-.03em;margin:0 0 4px}
+  .group .meta{color:var(--muted);margin:0 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .item{background:var(--paper);color:#221d08;border-radius:6px 18px 18px 18px;padding:18px;position:relative;box-shadow:0 16px 34px rgba(0,0,0,.32);transform:rotate(-.6deg)}
+  .item:nth-child(even){transform:rotate(.7deg);background:#eaf6ff;color:#0a1c33}
+  .item:before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%) rotate(-2deg);width:74px;height:20px;background:rgba(255,214,10,.75);border-radius:3px}
+  .kind{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;opacity:.65;margin:6px 0 9px}
+  .item p{margin:0;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+  .item img,.item video{width:100%;max-height:320px;object-fit:contain;border-radius:12px;background:#000;display:block}
+  .cap{margin-top:10px}
+  .date{font-size:12px;opacity:.6;margin-top:12px}
+  .del{margin-top:12px;padding:9px 13px;font-size:13px}
+  .empty{border:1.5px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--muted);line-height:1.55;margin-top:22px}
+  /* Mode présentation tableau */
+  .stage{display:none;position:fixed;inset:0;background:#04070f;z-index:60;padding:34px;flex-direction:column}
+  .stage.open{display:flex}
+  .stage-top{display:flex;justify-content:space-between;align-items:center;gap:14px;color:var(--muted)}
+  .stage-body{flex:1;display:grid;place-items:center;text-align:center;padding:20px}
+  .stage-card{max-width:900px;width:100%}
+  .stage-card .who{color:var(--cyan);font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:14px}
+  .stage-card .what{font-size:clamp(30px,5vw,58px);line-height:1.18;letter-spacing:-.03em;font-weight:850;margin:18px 0;white-space:pre-wrap}
+  .stage-card img,.stage-card video{max-width:100%;max-height:62vh;border-radius:20px;background:#000}
+  .stage-nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+  @media (max-width:600px){.card{padding:20px}.stage{padding:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Capsule 209 · Espace de lou</div>
+  <h1>Toi seul peux <span class="hl">voir dedans.</span></h1>
+  <p class="lead">Les élèves déposent, ils ne peuvent rien relire. Toi, connecté avec ton e-mail, tu vois tous les dépôts, tu peux en supprimer si besoin, et le jour venu tu lances le mode présentation sur le tableau de la classe.</p>
+
+  <section class="card" id="loginCard">
+    <div class="row">
+      <div class="grow">
+        <label for="email">Ton e-mail</label>
+        <input id="email" type="email" autocomplete="email" placeholder="ton adresse e-mail">
+      </div>
+      <button class="btn btn-primary" id="loginButton" type="button">Recevoir mon lien de connexion</button>
+    </div>
+    <p class="hint">Pas de mot de passe : tu reçois un lien par e-mail, tu cliques, et tu es connecté. Seule ton adresse peut voir les dépôts.</p>
+    <div class="ok" id="loginOk"></div>
+    <div class="error" id="loginError"></div>
+  </section>
+
+  <section class="card" id="adminCard" hidden>
+    <div class="toolbar">
+      <div class="stats"><b id="totalCount">0</b> souvenir(s) scellé(s)<br><span id="whoCount"></span></div>
+      <div class="row">
+        <div class="grow">
+          <label for="search">Chercher un prénom</label>
+          <input id="search" type="search" placeholder="Ex. Nina">
+        </div>
+        <button class="btn btn-primary" id="presentButton" type="button">▶ Mode présentation</button>
+        <button class="btn btn-ghost" id="refreshButton" type="button">Actualiser</button>
+        <button class="btn btn-ghost" id="logoutButton" type="button">Se déconnecter</button>
+      </div>
+    </div>
+    <div class="error" id="adminError"></div>
+    <div id="groups"></div>
+    <div class="empty" id="emptyBox" hidden>Rien à montrer pour l’instant. Dès qu’un élève scellera un coffret, ses souvenirs apparaîtront ici.</div>
+  </section>
+</div>
+
+<div class="stage" id="stage" aria-live="polite">
+  <div class="stage-top"><span>Capsule 209 · Révélation</span><span id="stageCount"></span></div>
+  <div class="stage-body"><div class="stage-card" id="stageCard"></div></div>
+  <div class="stage-nav">
+    <button class="btn btn-ghost" id="prevButton" type="button">← Précédent</button>
+    <button class="btn btn-primary" id="nextButton" type="button">Suivant →</button>
+    <button class="btn btn-ghost" id="closeStageButton" type="button">Fermer</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const VAULT = {
+    url: "https://zjpxruwhecvrarplkikb.supabase.co",
+    anonKey: "sb_publishable_peYWdJYmpNowweSWMqD8MQ_UU4UrU8H"
+  };
+  const labels = {message:'Message', citation:'Citation', prediction:'Prédiction', photo:'Photo', video:'Vidéo'};
+  const icons = {message:'✉️', citation:'💬', prediction:'🔮', photo:'📸', video:'🎥'};
+  const $ = (id) => document.getElementById(id);
+  const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let session = null;
+  let deposits = [];
+  let stageIndex = 0;
+
+  function saveSession(s){ session = s; localStorage.setItem('capsule209-lou-session', JSON.stringify(s)); }
+  function loadSession(){
+    const hash = new URLSearchParams(location.hash.slice(1));
+    if(hash.get('access_token')){
+      saveSession({access_token:hash.get('access_token'), refresh_token:hash.get('refresh_token')});
+      history.replaceState(null,'',location.pathname);
+      return;
+    }
+    try{ session = JSON.parse(localStorage.getItem('capsule209-lou-session')); }catch(e){ session = null; }
+  }
+  function headers(extra){
+    return Object.assign({'apikey':VAULT.anonKey,'Authorization':'Bearer '+(session ? session.access_token : VAULT.anonKey)}, extra || {});
+  }
+  async function refreshToken(){
+    if(!session || !session.refresh_token) return false;
+    const res = await fetch(VAULT.url + '/auth/v1/token?grant_type=refresh_token', {
+      method:'POST', headers:{'apikey':VAULT.anonKey,'Content-Type':'application/json'},
+      body:JSON.stringify({refresh_token:session.refresh_token})
+    });
+    if(!res.ok) return false;
+    const data = await res.json();
+    saveSession({access_token:data.access_token, refresh_token:data.refresh_token});
+    return true;
+  }
+  async function api(path, options){
+    let res = await fetch(VAULT.url + path, Object.assign({}, options, {headers:headers(options && options.headers)}));
+    if(res.status === 401 && await refreshToken()){
+      res = await fetch(VAULT.url + path, Object.assign({}, options, {headers:headers(options && options.headers)}));
+    }
+    return res;
+  }
+
+  $('loginButton').addEventListener('click', async ()=>{
+    $('loginError').style.display = 'none'; $('loginOk').style.display = 'none';
+    const email = $('email').value.trim();
+    if(!email.includes('@')){ $('loginError').textContent = 'Entre ton adresse e-mail.'; $('loginError').style.display = 'block'; return; }
+    $('loginButton').disabled = true;
+    try{
+      const res = await fetch(VAULT.url + '/auth/v1/otp', {
+        method:'POST', headers:{'apikey':VAULT.anonKey,'Content-Type':'application/json'},
+        body:JSON.stringify({email, create_user:true, options:{email_redirect_to: location.origin + location.pathname}})
+      });
+      if(!res.ok) throw new Error('otp');
+      $('loginOk').textContent = 'Lien envoyé à ' + email + '. Ouvre ta boîte mail, clique le lien, et tu reviendras ici connecté.';
+      $('loginOk').style.display = 'block';
+    }catch(e){
+      $('loginError').textContent = 'Le lien n’a pas pu partir. Vérifie l’adresse et réessaie dans une minute.';
+      $('loginError').style.display = 'block';
+    }finally{ $('loginButton').disabled = false; }
+  });
+
+  async function signedUrl(path){
+    const res = await api('/storage/v1/object/sign/capsule-media/' + path, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({expiresIn:3600})
+    });
+    if(!res.ok) return '';
+    const data = await res.json();
+    return VAULT.url + '/storage/v1' + data.signedURL;
+  }
+
+  async function loadDeposits(){
+    $('adminError').style.display = 'none';
+    const res = await api('/rest/v1/capsule_deposits?select=*&order=created_at.asc');
+    if(!res.ok){
+      $('adminError').textContent = 'Impossible de lire les dépôts. Ta connexion a peut-être expiré : reconnecte-toi avec ton lien e-mail.';
+      $('adminError').style.display = 'block';
+      return;
+    }
+    deposits = await res.json();
+    for(const d of deposits){
+      if(d.media_path) d.mediaUrl = await signedUrl(d.media_path);
+    }
+    render();
+  }
+
+  function filtered(){
+    const q = $('search').value.trim().toLowerCase();
+    return q ? deposits.filter(d => d.prenom.toLowerCase().includes(q)) : deposits;
+  }
+  function mediaHtml(d){
+    if(!d.mediaUrl) return '';
+    return d.type === 'photo'
+      ? `<img alt="Photo déposée par ${escapeHtml(d.prenom)}" src="${d.mediaUrl}">`
+      : `<video controls playsinline src="${d.mediaUrl}"></video>`;
+  }
+  function render(){
+    const list = filtered();
+    $('totalCount').textContent = deposits.length;
+    const names = [...new Set(deposits.map(d => d.prenom))];
+    $('whoCount').textContent = names.length ? names.length + ' élève(s) ont déposé : ' + names.join(', ') : 'Personne n’a encore déposé.';
+    $('emptyBox').hidden = list.length > 0;
+    const groups = {};
+    list.forEach(d => { (groups[d.prenom] = groups[d.prenom] || []).push(d); });
+    $('groups').innerHTML = Object.keys(groups).sort((a,b)=>a.localeCompare(b,'fr')).map(name => `
+      <section class="group">
+        <h2>${escapeHtml(name)}</h2>
+        <p class="meta">${groups[name].length} souvenir(s)</p>
+        <div class="grid">${groups[name].map(d => `
+          <article class="item">
+            <div class="kind">${icons[d.type] || '🔒'} ${labels[d.type] || 'Dépôt'}</div>
+            ${mediaHtml(d)}
+            ${d.contenu ? `<p class="${d.mediaUrl ? 'cap' : ''}">${escapeHtml(d.contenu)}</p>` : ''}
+            <div class="date">${new Date(d.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</div>
+            <button class="btn btn-danger del" type="button" data-delete="${d.id}">Supprimer</button>
+          </article>`).join('')}
+        </div>
+      </section>`).join('');
+    document.querySelectorAll('[data-delete]').forEach(btn => btn.addEventListener('click', async ()=>{
+      const d = deposits.find(x => x.id === btn.dataset.delete);
+      if(!d || !confirm('Supprimer définitivement ce dépôt de ' + d.prenom + ' ?')) return;
+      if(d.media_path){
+        await api('/storage/v1/object/capsule-media', {method:'DELETE', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prefixes:[d.media_path]})});
+      }
+      const res = await api('/rest/v1/capsule_deposits?id=eq.' + d.id, {method:'DELETE'});
+      if(res.ok){ deposits = deposits.filter(x => x.id !== d.id); render(); }
+    }));
+  }
+
+  function showStage(){
+    const list = filtered();
+    if(!list.length) return;
+    stageIndex = Math.max(0, Math.min(stageIndex, list.length - 1));
+    const d = list[stageIndex];
+    $('stageCount').textContent = (stageIndex + 1) + ' / ' + list.length;
+    $('stageCard').innerHTML = `
+      <div class="who">${icons[d.type] || ''} ${escapeHtml(d.prenom)} · ${labels[d.type] || ''}</div>
+      ${d.mediaUrl ? mediaHtml(d) : ''}
+      ${d.contenu ? `<div class="what">${escapeHtml(d.contenu)}</div>` : ''}`;
+  }
+  $('presentButton').addEventListener('click', ()=>{
+    if(!filtered().length) return;
+    stageIndex = 0; $('stage').classList.add('open'); showStage();
+    if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+  });
+  $('nextButton').addEventListener('click', ()=>{ stageIndex++; showStage(); });
+  $('prevButton').addEventListener('click', ()=>{ stageIndex--; showStage(); });
+  $('closeStageButton').addEventListener('click', ()=>{
+    $('stage').classList.remove('open');
+    if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  });
+  document.addEventListener('keydown', (e)=>{
+    if(!$('stage').classList.contains('open')) return;
+    if(e.key === 'ArrowRight'){ stageIndex++; showStage(); }
+    if(e.key === 'ArrowLeft'){ stageIndex--; showStage(); }
+    if(e.key === 'Escape') $('closeStageButton').click();
+  });
+
+  $('search').addEventListener('input', render);
+  $('refreshButton').addEventListener('click', loadDeposits);
+  $('logoutButton').addEventListener('click', ()=>{
+    localStorage.removeItem('capsule209-lou-session'); session = null;
+    $('adminCard').hidden = true; $('loginCard').hidden = false;
+  });
+
+  loadSession();
+  if(session && session.access_token){
+    $('loginCard').hidden = true;
+    $('adminCard').hidden = false;
+    loadDeposits();
+  }
+})();
+</script>
+</body>
+</html>
