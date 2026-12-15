@@ -41,7 +41,7 @@
   .kind{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
   .item p{margin:0;line-height:1.55;white-space:pre-wrap;word-break:break-word}
   .item img,.item video{width:100%;max-height:320px;object-fit:contain;border-radius:10px;background:#000;display:block}
-  .cap{margin-top:10px}
+  .cap{font-family:Caveat,cursive;font-size:1.5rem;line-height:1.15;text-align:center;margin:8px 4px 2px;color:#4a3a28}
   .date{font-size:12px;color:var(--muted);margin-top:12px}
   .del{margin-top:12px;padding:9px 13px;font-size:13px}
   .empty{color:var(--muted);margin-top:20px}
@@ -77,6 +77,26 @@
   .group h2{font-family:"Caveat","Segoe Script",cursive;font-size:36px}
   .stage{background:#e9e1d2}
   .stage-card{background:#fff;border-radius:6px;box-shadow:0 18px 40px rgba(60,45,20,.28);padding:34px 30px 44px;transform:rotate(-.6deg)}
+
+  .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+  .kpi{background:#fffdf7;border:1px solid var(--line);border-radius:6px;padding:14px;box-shadow:0 6px 16px rgba(90,64,32,.10)}
+  .kpi:nth-child(odd){transform:rotate(-.6deg)} .kpi:nth-child(even){transform:rotate(.5deg)}
+  .kpi b{font-family:Caveat,cursive;font-size:2.4rem;line-height:1;display:block}
+  .kpi span{color:var(--muted);font-size:.9rem}
+  .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  @media (max-width:680px){.dash-grid{grid-template-columns:1fr}}
+  .panel{background:#fffdf7;border:1px solid var(--line);border-radius:6px;padding:16px;box-shadow:0 6px 16px rgba(90,64,32,.10)}
+  .panel h3{font-family:Caveat,cursive;font-size:1.7rem;margin:0 0 10px}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:120px;border-bottom:2px solid var(--line);padding-top:8px}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+  .bar-fill{width:70%;max-width:38px;background:repeating-linear-gradient(-45deg,#f2c14e 0 8px,#eab543 8px 16px);border-radius:4px 4px 0 0;min-height:3px}
+  .bar-col small{color:var(--muted);font-size:.72rem;text-transform:capitalize}
+  .bar-col b{font-size:.85rem}
+  .rank{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .rank:last-child{border-bottom:0}
+  .recent-item{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .recent-item:last-child{border-bottom:0}
+  .recent-item span{color:var(--muted);font-size:.88rem;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -109,6 +129,16 @@
         <button class="btn btn-ghost" id="refreshButton" type="button">Actualiser</button>
         <button class="btn btn-ghost" id="exportButton" type="button">Exporter</button>
         <button class="btn btn-ghost" id="logoutButton" type="button">Se déconnecter</button>
+      </div>
+    </div>
+
+    <div id="dashboard">
+      <div class="dash" id="kpis"></div>
+      <div class="dash-grid">
+        <div class="panel"><h3>Souvenirs par mois</h3><div class="bars" id="monthBars"></div></div>
+        <div class="panel"><h3>Qui dépose le plus</h3><div id="ranking"></div></div>
+        <div class="panel"><h3>Derniers dépôts</h3><div id="recent"></div></div>
+        <div class="panel"><h3>La classe</h3><div id="classInfo"></div></div>
       </div>
     </div>
     <div class="filters" id="filters">
@@ -237,7 +267,66 @@
       ? `<img alt="Photo déposée par ${escapeHtml(d.prenom)}" src="${d.mediaUrl}">`
       : `<video controls playsinline src="${d.mediaUrl}"></video>`;
   }
+
+  function renderDashboard(){
+    const total = deposits.length;
+    const count = t => deposits.filter(d=>t==='message' ? !['photo','video'].includes(d.type) : d.type===t).length;
+    const names = [...new Set(deposits.map(d=>d.prenom.trim()))];
+    const now = new Date();
+    const thisMonth = deposits.filter(d=>{ const x=new Date(d.created_at); return x.getMonth()===now.getMonth() && x.getFullYear()===now.getFullYear(); }).length;
+    const weekAgo = Date.now() - 7*24*3600*1000;
+    const thisWeek = deposits.filter(d=>new Date(d.created_at).getTime() >= weekAgo).length;
+    const last = deposits.length ? deposits[deposits.length-1] : null;
+    const kpis = [
+      [total, 'souvenirs scellés'],
+      [names.length, 'élèves ont déposé'],
+      ['✏️ ' + count('message'), 'textes'],
+      ['📸 ' + count('photo'), 'photos et dessins'],
+      ['🎥 ' + count('video'), 'vidéos'],
+      ['+' + thisWeek, 'cette semaine'],
+      ['+' + thisMonth, 'ce mois-ci']
+    ];
+    $('kpis').innerHTML = kpis.map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+
+    // Graphique par mois, de septembre à juin
+    const months = [];
+    const startYear = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+    for(let i=0;i<10;i++){
+      const d = new Date(startYear, 8+i, 1);
+      months.push({key:d.getFullYear()+'-'+d.getMonth(),
+        label:d.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''),
+        n:deposits.filter(x=>{const y=new Date(x.created_at);return y.getFullYear()===d.getFullYear()&&y.getMonth()===d.getMonth();}).length});
+    }
+    const max = Math.max(1, ...months.map(m=>m.n));
+    $('monthBars').innerHTML = months.map(m=>`
+      <div class="bar-col"><b>${m.n||''}</b><div class="bar-fill" style="height:${Math.round(m.n/max*78)}%"></div><small>${m.label}</small></div>`).join('');
+
+    const byName = {};
+    deposits.forEach(d=>{ byName[d.prenom] = (byName[d.prenom]||0)+1; });
+    const ranking = Object.entries(byName).sort((a,b)=>b[1]-a[1]).slice(0,8);
+    $('ranking').innerHTML = ranking.length
+      ? ranking.map(([name,n],i)=>`<div class="rank"><span>${i+1}. ${escapeHtml(name)}</span><b>${n}</b></div>`).join('')
+      : '<p class="meta">Personne n’a encore déposé.</p>';
+
+    const recent = [...deposits].slice(-6).reverse();
+    $('recent').innerHTML = recent.length
+      ? recent.map(d=>`<div class="recent-item"><div>${icons[d.type]||'🔒'} <b>${escapeHtml(d.prenom)}</b></div><span>${new Date(d.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span></div>`).join('')
+      : '<p class="meta">Rien pour l’instant.</p>';
+
+    const goal = 100;
+    const pct = Math.min(100, Math.round(total/goal*100));
+    $('classInfo').innerHTML = `
+      <div class="rank"><span>Objectif de la classe</span><b>${total} / ${goal}</b></div>
+      <div style="background:#efe6d4;border-radius:99px;height:14px;overflow:hidden;margin:8px 0">
+        <div style="width:${pct}%;height:100%;background:repeating-linear-gradient(-45deg,#f2c14e 0 8px,#eab543 8px 16px)"></div>
+      </div>
+      <div class="rank"><span>Moyenne par élève participant</span><b>${names.length ? (total/names.length).toFixed(1).replace('.',',') : '0'}</b></div>
+      <div class="rank"><span>Dernier dépôt</span><b>${last ? escapeHtml(last.prenom) + ' · ' + new Date(last.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}) : '—'}</b></div>
+      <div class="rank"><span>Élèves participants</span><b>${names.length}</b></div>`;
+  }
+
   function render(){
+    renderDashboard();
     const list = filtered();
     $('totalCount').textContent = deposits.length;
     const names = [...new Set(deposits.map(d => d.prenom))];

@@ -44,7 +44,7 @@
   .kind{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
   .item p{margin:0;line-height:1.5;white-space:pre-wrap;word-break:break-word}
   .item img,.item video{width:100%;height:150px;object-fit:cover;border-radius:10px;background:#000;display:block}
-  .cap{margin-top:10px}
+  .cap{font-family:Caveat,cursive;font-size:1.5rem;line-height:1.15;text-align:center;margin:8px 4px 2px;color:#4a3a28}
   .edit{margin-top:12px;padding:8px 13px;font-size:13px}
   .drop.over{border-color:var(--blue);background:#eff6ff}
   .remove{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:15px;cursor:pointer}
@@ -81,6 +81,20 @@
   .drop{border-color:#d8c9a8;background:#faf7f0}
   .btn-primary{background:#111}
   h2{font-family:"Caveat","Segoe Script",cursive;font-size:32px}
+
+  .capture-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .modal{position:fixed;inset:0;background:rgba(43,32,20,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .modal.open{display:flex}
+  .modal-card{background:#fffdf7;border-radius:8px;padding:16px 16px 20px;max-width:680px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.35);transform:rotate(-.4deg)}
+  .modal-card h3{font-family:Caveat,cursive;font-size:2rem;margin:0 0 10px}
+  .modal-card video{width:100%;border-radius:4px;background:#000;aspect-ratio:4/3;object-fit:cover}
+  .modal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  #drawCanvas{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:4px;touch-action:none;cursor:crosshair}
+  .swatches{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+  .swatch{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+  .swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent)}
+  .rec-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#d33;vertical-align:middle;margin-right:6px;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.25}}
 </style>
 </head>
 <body>
@@ -112,9 +126,13 @@
         <p id="mediaHelp">Choisis autant de photos que tu veux.</p>
         <label class="btn btn-ghost" for="mediaInput" id="mediaButton">Choisir des photos</label>
         <input id="mediaInput" type="file" accept="image/*" multiple>
+        <div class="capture-row">
+          <button class="btn btn-primary" id="captureButton" type="button">📸 Prendre une photo</button>
+          <button class="btn btn-ghost" id="drawButton" type="button">🎨 Dessiner</button>
+        </div>
       </div>
-      <label for="caption" style="display:block;margin-top:16px">Un petit mot avec ? <span style="color:var(--muted);font-weight:400">(facultatif)</span></label>
-      <input id="caption" type="text" maxlength="180">
+      <label for="caption" style="display:block;margin-top:16px">La légende sous ton polaroid <span style="color:var(--muted);font-weight:400">(facultatif)</span></label>
+      <input id="caption" type="text" maxlength="180" placeholder="Ex. nous, en décembre, avant les vacances…">
     </div>
 
     <div class="error" id="error" role="alert"></div>
@@ -139,6 +157,34 @@
     <p id="successText"></p>
     <button class="btn btn-primary" id="againButton" type="button">Nouveau coffret</button>
   </section>
+</div>
+
+<div class="modal" id="cameraModal" role="dialog" aria-label="Appareil photo">
+  <div class="modal-card">
+    <h3 id="cameraTitle">Prendre une photo</h3>
+    <video id="cameraPreview" autoplay playsinline muted></video>
+    <p class="hint" id="cameraStatus"></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="snapButton" type="button">📸 Capturer</button>
+      <button class="btn btn-primary" id="recordButton" type="button" hidden>⏺ Commencer</button>
+      <button class="btn btn-ghost" id="cameraClose" type="button">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="drawModal" role="dialog" aria-label="Dessiner">
+  <div class="modal-card">
+    <h3>Ton dessin pour la capsule</h3>
+    <canvas id="drawCanvas" width="1000" height="720"></canvas>
+    <div class="swatches" id="swatches"></div>
+    <label for="brushSize">Taille du trait</label>
+    <input id="brushSize" type="range" min="2" max="28" value="7" style="width:100%">
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="drawAdd" type="button">Ajouter à mon coffret</button>
+      <button class="btn btn-ghost" id="drawClear" type="button">Tout effacer</button>
+      <button class="btn btn-ghost" id="drawClose" type="button">Fermer</button>
+    </div>
+  </div>
 </div>
 <script>
 (() => {
@@ -194,10 +240,14 @@
       $('mediaHelp').textContent = 'Choisis autant de photos que tu veux.';
       $('mediaButton').textContent = 'Choisir des photos';
       $('mediaInput').accept = 'image/*';
+      $('captureButton').textContent = '📸 Prendre une photo';
+      $('drawButton').hidden = false;
     }else{
       $('mediaHelp').textContent = 'Enregistre ou choisis tes vidéos.';
       $('mediaButton').textContent = 'Enregistrer / choisir des vidéos';
       $('mediaInput').accept = 'video/*';
+      $('captureButton').textContent = '🎥 Filmer maintenant';
+      $('drawButton').hidden = true;
     }
   }
   function updateCount(){ $('charCount').textContent = $('content').value.length; }
@@ -301,6 +351,138 @@
     if(pendingFiles.length){
       $('mediaHelp').textContent = pendingFiles.length + (selectedType === 'photo' ? ' photo(s) prête(s)' : ' vidéo(s) prête(s)') + ' — clique sur « Ajouter à mon coffret ». Tu pourras en rajouter d’autres après.';
     }
+  });
+
+
+  // --- Capture directe depuis le navigateur (photo et vidéo) ---
+  let cameraStream = null, recorder = null, recordChunks = [], recordTimer = null, recordSeconds = 0;
+  function addCaptured(file, type){
+    const caption = $('caption').value.trim();
+    coffret.push({id:Math.random().toString(36).slice(2), type, content:caption,
+      file, previewUrl:URL.createObjectURL(file)});
+    $('caption').value = '';
+    renderCoffret();
+    $('coffret').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+  function stopCamera(){
+    if(recordTimer){ clearInterval(recordTimer); recordTimer = null; }
+    if(recorder && recorder.state !== 'inactive'){ try{ recorder.stop(); }catch(e){} }
+    recorder = null;
+    if(cameraStream){ cameraStream.getTracks().forEach(t=>t.stop()); cameraStream = null; }
+    $('cameraModal').classList.remove('open');
+  }
+  async function openCamera(){
+    clearError();
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      return showError('Ton navigateur ne permet pas la capture directe. Choisis un fichier à la place.');
+    }
+    const isVideo = selectedType === 'video';
+    $('cameraTitle').textContent = isVideo ? 'Filmer pour la capsule' : 'Prendre une photo';
+    $('snapButton').hidden = isVideo;
+    $('recordButton').hidden = !isVideo;
+    $('recordButton').textContent = '⏺ Commencer';
+    $('cameraStatus').textContent = 'Ouverture de la caméra…';
+    $('cameraModal').classList.add('open');
+    try{
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video:{facingMode:{ideal:'environment'}}, audio:isVideo
+      });
+      $('cameraPreview').srcObject = cameraStream;
+      $('cameraStatus').textContent = isVideo ? 'Prêt. Appuie sur Commencer, puis sur Arrêter.' : 'Cadre ta photo, puis Capturer.';
+    }catch(e){
+      stopCamera();
+      showError('Caméra refusée ou introuvable. Autorise la caméra dans le navigateur, ou choisis un fichier.');
+    }
+  }
+  $('captureButton').addEventListener('click', openCamera);
+  $('cameraClose').addEventListener('click', stopCamera);
+  $('snapButton').addEventListener('click', ()=>{
+    const v = $('cameraPreview');
+    if(!v.videoWidth) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = v.videoWidth; canvas.height = v.videoHeight;
+    canvas.getContext('2d').drawImage(v, 0, 0);
+    canvas.toBlob(blob=>{
+      if(!blob) return;
+      stopCamera();
+      addCaptured(new File([blob], 'photo-capsule.jpg', {type:'image/jpeg'}), 'photo');
+    }, 'image/jpeg', .9);
+  });
+  $('recordButton').addEventListener('click', ()=>{
+    if(recorder && recorder.state === 'recording'){ recorder.stop(); return; }
+    if(!cameraStream) return;
+    const mime = ['video/mp4','video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+    recordChunks = [];
+    try{ recorder = new MediaRecorder(cameraStream, mime ? {mimeType:mime} : undefined); }
+    catch(e){ $('cameraStatus').textContent = 'Enregistrement impossible sur ce navigateur.'; return; }
+    recorder.ondataavailable = e=>{ if(e.data.size) recordChunks.push(e.data); };
+    recorder.onstop = ()=>{
+      const type = recorder.mimeType || 'video/webm';
+      const ext = type.includes('mp4') ? 'mp4' : 'webm';
+      const blob = new Blob(recordChunks, {type});
+      stopCamera();
+      if(blob.size) addCaptured(new File([blob], 'video-capsule.' + ext, {type}), 'video');
+    };
+    recorder.start();
+    recordSeconds = 0;
+    $('recordButton').textContent = '⏹ Arrêter';
+    $('cameraStatus').innerHTML = '<span class="rec-dot"></span>Ça filme… 0 s';
+    recordTimer = setInterval(()=>{
+      recordSeconds++;
+      $('cameraStatus').innerHTML = '<span class="rec-dot"></span>Ça filme… ' + recordSeconds + ' s';
+      if(recordSeconds >= 120 && recorder && recorder.state === 'recording') recorder.stop();
+    }, 1000);
+  });
+
+  // --- Dessin au doigt ---
+  const drawCanvas = $('drawCanvas'), dctx = drawCanvas.getContext('2d');
+  let drawing = false, brushColor = '#2b2118', lastPoint = null;
+  function clearDrawing(){ dctx.fillStyle = '#ffffff'; dctx.fillRect(0,0,drawCanvas.width,drawCanvas.height); }
+  clearDrawing();
+  ['#2b2118','#d64541','#e8871e','#f2c14e','#3d9970','#2f6fd0','#7b4fa6','#e56aa0','#ffffff'].forEach(color=>{
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'swatch'; b.style.background = color;
+    b.setAttribute('aria-pressed', String(color === brushColor));
+    b.setAttribute('aria-label', 'Couleur ' + color);
+    b.addEventListener('click', ()=>{
+      brushColor = color;
+      document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed', String(x === b)));
+    });
+    $('swatches').appendChild(b);
+  });
+  function drawPoint(e){
+    const r = drawCanvas.getBoundingClientRect();
+    return {x:(e.clientX - r.left) * drawCanvas.width / r.width,
+            y:(e.clientY - r.top) * drawCanvas.height / r.height};
+  }
+  drawCanvas.addEventListener('pointerdown', e=>{
+    drawing = true; lastPoint = drawPoint(e);
+    drawCanvas.setPointerCapture(e.pointerId);
+    dctx.strokeStyle = brushColor; dctx.lineWidth = $('brushSize').value;
+    dctx.lineCap = 'round'; dctx.lineJoin = 'round';
+    dctx.beginPath(); dctx.moveTo(lastPoint.x, lastPoint.y);
+    dctx.lineTo(lastPoint.x + .1, lastPoint.y + .1); dctx.stroke();
+  });
+  drawCanvas.addEventListener('pointermove', e=>{
+    if(!drawing) return;
+    const pt = drawPoint(e);
+    dctx.strokeStyle = brushColor; dctx.lineWidth = $('brushSize').value;
+    dctx.lineCap = 'round'; dctx.lineJoin = 'round';
+    dctx.beginPath(); dctx.moveTo(lastPoint.x, lastPoint.y); dctx.lineTo(pt.x, pt.y); dctx.stroke();
+    lastPoint = pt;
+  });
+  ['pointerup','pointercancel'].forEach(ev=>drawCanvas.addEventListener(ev, ()=>{ drawing = false; }));
+  $('drawButton').addEventListener('click', ()=>$('drawModal').classList.add('open'));
+  $('drawClose').addEventListener('click', ()=>$('drawModal').classList.remove('open'));
+  $('drawClear').addEventListener('click', clearDrawing);
+  $('drawAdd').addEventListener('click', ()=>{
+    drawCanvas.toBlob(blob=>{
+      if(!blob) return;
+      $('drawModal').classList.remove('open');
+      if(!$('caption').value.trim()) $('caption').value = 'mon dessin';
+      addCaptured(new File([blob], 'dessin-capsule.png', {type:'image/png'}), 'photo');
+      clearDrawing();
+    }, 'image/png');
   });
 
   $('addButton').addEventListener('click', ()=>{
