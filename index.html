@@ -24,7 +24,7 @@
   input:focus,textarea:focus{border-color:var(--blue)}
   textarea{min-height:120px;resize:vertical;line-height:1.5}
   .hint{color:var(--muted);font-size:13px;margin-top:8px}
-  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:20px 0 16px}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 16px}
   .tab{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 4px;font:inherit;font-weight:650;font-size:14px;cursor:pointer}
   .tab .icon{display:block;font-size:20px;margin-bottom:5px}
   .tab[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -59,7 +59,7 @@
   .success{display:none;text-align:center}
   .success .big{font-size:40px}
   .success p{color:var(--muted);line-height:1.55}
-  @media (max-width:560px){.tabs{grid-template-columns:repeat(3,1fr)}.tab:last-child{grid-column:span 2}section{padding:18px}}
+  @media (max-width:560px){section{padding:18px}}
 
   /* Direction Polaroid */
   body{background:#e9e1d2;background-image:radial-gradient(rgba(90,70,40,.14) 1px,transparent 1.5px);background-size:16px 16px}
@@ -96,15 +96,13 @@
     <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="Ex. Léa">
 
     <div class="tabs" role="group" aria-label="Ajouter dans mon coffret">
-      <button class="tab" type="button" data-type="message" aria-pressed="true"><span class="icon">✉️</span>Message</button>
-      <button class="tab" type="button" data-type="citation" aria-pressed="false"><span class="icon">💬</span>Citation</button>
-      <button class="tab" type="button" data-type="prediction" aria-pressed="false"><span class="icon">🔮</span>Prédiction</button>
+      <button class="tab" type="button" data-type="message" aria-pressed="true"><span class="icon">✏️</span>Texte</button>
       <button class="tab" type="button" data-type="photo" aria-pressed="false"><span class="icon">📸</span>Photos</button>
       <button class="tab" type="button" data-type="video" aria-pressed="false"><span class="icon">🎥</span>Vidéos</button>
     </div>
 
     <div id="textPane">
-      <label for="content" id="contentLabel">Ton message à ton moi du futur</label>
+      <label for="content" id="contentLabel">Ton texte</label>
       <textarea id="content" maxlength="2000" placeholder="Salut, moi de la fin d’année…"></textarea>
       <div class="hint"><span id="charCount">0</span> / 2000</div>
     </div>
@@ -149,15 +147,10 @@
     url: "https://zjpxruwhecvrarplkikb.supabase.co",
     anonKey: "sb_publishable_peYWdJYmpNowweSWMqD8MQ_UU4UrU8H"
   };
-  const labels = {message:'Message', citation:'Citation', prediction:'Prédiction', photo:'Photo', video:'Vidéo'};
-  const icons = {message:'✉️', citation:'💬', prediction:'🔮', photo:'📸', video:'🎥'};
+  const labels = {message:'Texte', citation:'Texte', prediction:'Texte', photo:'Photo', video:'Vidéo'};
+  const icons = {message:'✏️', citation:'✏️', prediction:'✏️', photo:'📸', video:'🎥'};
   const textConfig = {
-    message:{label:'Ton message à ton moi du futur', placeholder:'Salut, moi de la fin d’année…',
-      prompts:['Ce que j’espère pour cette année…','Un truc que je ne veux pas oublier…','Aujourd’hui, je me sens…','À moi, dans quelques mois :']},
-    citation:{label:'Ta citation', placeholder:'« … »',
-      prompts:['Une phrase de prof qu’on entend tout le temps…','La phrase de la classe en ce moment…','Une citation qui me représente…']},
-    prediction:{label:'Ta prédiction', placeholder:'Je prédis que d’ici la fin de l’année…',
-      prompts:['Qui aura le plus changé ?','Quel sera notre plus gros fou rire ?','Quelle phrase entendra-t-on 100 fois ?','Qui finira délégué l’an prochain ?']}
+    message:{label:'Ton texte', placeholder:'Salut, moi de la fin d’année…'}
   };
   let selectedType = 'message';
   let pendingFiles = [];
@@ -209,13 +202,48 @@
   }
   function updateCount(){ $('charCount').textContent = $('content').value.length; }
 
-  function saveDraft(){
-    try{ localStorage.setItem('capsule209-coffret', JSON.stringify(coffret.filter(i=>!i.file).map(i=>({type:i.type,content:i.content})))); }catch(e){}
+  // Sauvegarde sans perte : tout le coffret (textes, photos, vidéos) est gardé
+  // sur l'appareil tant qu'il n'est pas scellé. Fermer la page ne perd rien.
+  let idb = null;
+  function openDb(){
+    return new Promise(resolve=>{
+      if(!window.indexedDB) return resolve(null);
+      const req = indexedDB.open('capsule209', 1);
+      req.onupgradeneeded = ()=>{ req.result.createObjectStore('coffret', {keyPath:'id'}); };
+      req.onsuccess = ()=>resolve(req.result);
+      req.onerror = ()=>resolve(null);
+    });
   }
-  function restoreDraft(){
+  async function saveDraft(){
+    try{ localStorage.setItem('capsule209-coffret', JSON.stringify(coffret.filter(i=>!i.file).map(i=>({type:'message',content:i.content})))); }catch(e){}
+    if(!idb) idb = await openDb();
+    if(!idb) return;
+    try{
+      const tx = idb.transaction('coffret','readwrite');
+      const store = tx.objectStore('coffret');
+      store.clear();
+      coffret.forEach(i=>store.put({id:i.id, type:(i.type==='photo'||i.type==='video')?i.type:'message', content:i.content||'', file:i.file||null}));
+    }catch(e){}
+  }
+  async function restoreDraft(){
+    if(!idb) idb = await openDb();
+    if(idb){
+      const items = await new Promise(resolve=>{
+        try{
+          const req = idb.transaction('coffret').objectStore('coffret').getAll();
+          req.onsuccess = ()=>resolve(req.result||[]);
+          req.onerror = ()=>resolve([]);
+        }catch(e){ resolve([]); }
+      });
+      if(items.length){
+        items.forEach(i=>coffret.push({id:i.id, type:i.type, content:i.content||'', file:i.file||null,
+          previewUrl:i.file ? URL.createObjectURL(i.file) : null}));
+        return;
+      }
+    }
     try{
       const draft = JSON.parse(localStorage.getItem('capsule209-coffret') || '[]');
-      draft.forEach(i=>{ if(labels[i.type] && i.content) coffret.push({id:Math.random().toString(36).slice(2),type:i.type,content:i.content,file:null}); });
+      draft.forEach(i=>{ if(i.content) coffret.push({id:Math.random().toString(36).slice(2),type:'message',content:i.content,file:null}); });
     }catch(e){}
   }
 
@@ -294,6 +322,7 @@
       if(content.length < 3) return showError('Écris un petit quelque chose avant de l’ajouter à ton coffret.');
       coffret.push({id: Math.random().toString(36).slice(2), type:selectedType, content, file:null});
       $('content').value = ''; updateCount();
+      try{ localStorage.removeItem('capsule209-texte-en-cours'); }catch(e){}
     }
     renderCoffret();
     $('coffret').scrollIntoView({behavior:'smooth', block:'nearest'});
@@ -312,6 +341,14 @@
     }catch(e){}
     return file;
   }
+  async function withRetry(fn){
+    let lastError;
+    for(let attempt = 0; attempt < 3; attempt++){
+      try{ return await fn(); }
+      catch(e){ lastError = e; await new Promise(r=>setTimeout(r, 1200 * (attempt + 1))); }
+    }
+    throw lastError;
+  }
   async function uploadMedia(name, item){
     item = Object.assign({}, item, {file: await shrinkPhoto(item.file)});
     const ext = (item.file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -328,7 +365,7 @@
     const res = await fetch(VAULT.url + '/rest/v1/capsule_deposits', {
       method:'POST',
       headers:{'apikey':VAULT.anonKey,'Authorization':'Bearer '+VAULT.anonKey,'Content-Type':'application/json','Prefer':'return=minimal'},
-      body:JSON.stringify({prenom:name, type:item.type, contenu:item.content || '', media_path:mediaPath || null, media_name:item.file ? item.file.name : null})
+      body:JSON.stringify({prenom:name, type:(item.type==='photo'||item.type==='video')?item.type:'message', contenu:item.content || '', media_path:mediaPath || null, media_name:item.file ? item.file.name : null})
     });
     if(!res.ok) throw new Error('insert');
   }
@@ -351,8 +388,8 @@
       for(const item of [...coffret]){
         $('progressText').textContent = `On scelle… ${done} / ${total}`;
         $('progressBar').style.width = Math.round(done/total*100) + '%';
-        const mediaPath = item.file ? await uploadMedia(name, item) : null;
-        await insertDeposit(name, item, mediaPath);
+        const mediaPath = item.file ? await withRetry(()=>uploadMedia(name, item)) : null;
+        await withRetry(()=>insertDeposit(name, item, mediaPath));
         if(item.previewUrl) URL.revokeObjectURL(item.previewUrl);
         coffret = coffret.filter(i => i.id !== item.id);
         done++;
@@ -382,12 +419,20 @@
   });
 
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', ()=>setType(b.dataset.type)));
-  $('content').addEventListener('input', updateCount);
+  $('content').addEventListener('input', ()=>{
+    updateCount();
+    try{ localStorage.setItem('capsule209-texte-en-cours', $('content').value); }catch(e){}
+  });
+  $('name').addEventListener('input', ()=>{
+    try{ localStorage.setItem('capsule209-prenom', $('name').value.trim()); }catch(e){}
+  });
+  const draftText = localStorage.getItem('capsule209-texte-en-cours');
+  if(draftText){ $('content').value = draftText; updateCount(); }
   const savedName = localStorage.getItem('capsule209-prenom');
   if(savedName) $('name').value = savedName;
   $('content').addEventListener('keydown', e=>{ if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('addButton').click(); });
-  restoreDraft();
   setType('message');
+  restoreDraft().then(renderCoffret);
   renderCoffret();
   refreshGlobalCount();
 })();

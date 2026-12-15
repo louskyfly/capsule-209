@@ -113,9 +113,7 @@
     </div>
     <div class="filters" id="filters">
       <button class="filter" type="button" data-filter="all" aria-pressed="true">Tout</button>
-      <button class="filter" type="button" data-filter="message" aria-pressed="false">✉️ Messages</button>
-      <button class="filter" type="button" data-filter="citation" aria-pressed="false">💬 Citations</button>
-      <button class="filter" type="button" data-filter="prediction" aria-pressed="false">🔮 Prédictions</button>
+      <button class="filter" type="button" data-filter="message" aria-pressed="false">✏️ Textes</button>
       <button class="filter" type="button" data-filter="photo" aria-pressed="false">📸 Photos</button>
       <button class="filter" type="button" data-filter="video" aria-pressed="false">🎥 Vidéos</button>
     </div>
@@ -141,8 +139,8 @@
     url: "https://zjpxruwhecvrarplkikb.supabase.co",
     anonKey: "sb_publishable_peYWdJYmpNowweSWMqD8MQ_UU4UrU8H"
   };
-  const labels = {message:'Message', citation:'Citation', prediction:'Prédiction', photo:'Photo', video:'Vidéo'};
-  const icons = {message:'✉️', citation:'💬', prediction:'🔮', photo:'📸', video:'🎥'};
+  const labels = {message:'Texte', citation:'Texte', prediction:'Texte', photo:'Photo', video:'Vidéo'};
+  const icons = {message:'✏️', citation:'✏️', prediction:'✏️', photo:'📸', video:'🎥'};
   const $ = (id) => document.getElementById(id);
   const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let session = null;
@@ -230,7 +228,7 @@
   function filtered(){
     const q = $('search').value.trim().toLowerCase();
     return deposits.filter(d =>
-      (typeFilter === 'all' || d.type === typeFilter) &&
+      (typeFilter === 'all' || (typeFilter === 'message' ? !['photo','video'].includes(d.type) : d.type === typeFilter)) &&
       (!q || d.prenom.toLowerCase().includes(q)));
   }
   function mediaHtml(d){
@@ -243,7 +241,7 @@
     const list = filtered();
     $('totalCount').textContent = deposits.length;
     const names = [...new Set(deposits.map(d => d.prenom))];
-    const byType = Object.keys(labels).map(t => icons[t] + ' ' + deposits.filter(d=>d.type===t).length).join(' · ');
+    const byType = ['message','photo','video'].map(t => icons[t] + ' ' + deposits.filter(d=>t==='message' ? !['photo','video'].includes(d.type) : d.type===t).length).join(' · ');
     $('whoCount').textContent = names.length ? names.length + ' élève(s) : ' + names.join(', ') + ' — ' + byType : 'Personne n’a encore déposé.';
     $('emptyBox').hidden = list.length > 0;
     const groups = {};
