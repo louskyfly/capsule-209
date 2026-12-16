@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9e1d2">
+<meta name="description" content="Goûter de la classe 209 : photos et vidéos pour la capsule, à revoir en fin d'année.">
+<title>Goûter 209 🎉</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#111;--muted:#6b7280;--line:#e5e5e0;--blue:#2563eb}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+    background:#e9e1d2;background-image:radial-gradient(rgba(90,70,40,.14) 1px,transparent 1.5px);background-size:16px 16px}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+  .hero{position:relative;margin-bottom:8px}
+  .hero img{width:100%;height:230px;object-fit:cover;object-position:center 30%;display:block;border:10px solid #fff;border-bottom:34px solid #fff;border-radius:6px;box-shadow:0 16px 34px rgba(60,45,20,.28);transform:rotate(-.6deg)}
+  .tape{position:absolute;top:-12px;width:120px;height:28px;background:rgba(245,197,66,.55);border-left:1px dashed rgba(0,0,0,.18);border-right:1px dashed rgba(0,0,0,.18);z-index:2}
+  .tape.left{left:26px;transform:rotate(-38deg)}
+  .tape.right{right:26px;transform:rotate(38deg)}
+  header{text-align:center;margin:14px 0 4px}
+  h1{font-family:"Caveat","Segoe Script",cursive;font-size:60px;font-weight:700;margin:0;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+  .sub{color:#5b4a33;font-size:16px;margin:6px 0 0}
+  section{background:#fff;border-radius:6px;box-shadow:0 14px 30px rgba(60,45,20,.20);padding:22px 22px 30px;margin-top:16px}
+  h2{font-family:"Caveat","Segoe Script",cursive;font-size:32px;margin:0 0 14px}
+  label{font-weight:650;font-size:15px}
+  input[type="text"]{width:100%;margin-top:8px;border:1px solid #e7ddcb;border-radius:12px;padding:13px 14px;font:inherit;outline:none;background:#faf7f0;color:var(--ink)}
+  input:focus{border-color:var(--blue)}
+  .big-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .big-btn{appearance:none;border:0;border-radius:16px;padding:22px 10px;font:inherit;font-weight:750;font-size:18px;cursor:pointer;background:#111;color:#fff}
+  .big-btn .icon{display:block;font-size:34px;margin-bottom:6px}
+  .big-btn.alt{background:#f3ead9;color:#111}
+  .hint{color:var(--muted);font-size:13px;margin-top:10px;text-align:center}
+  .error{display:none;margin-top:14px;border:1px solid #fecaca;background:#fef2f2;color:#991b1b;border-radius:12px;padding:12px 14px}
+  .coffret-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+  .badge{color:var(--muted);font-size:14px;white-space:nowrap}
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:16px}
+  .item{border-radius:4px;box-shadow:0 8px 18px rgba(60,45,20,.18);padding:14px 14px 26px;position:relative;background:#fff}
+  .item:nth-child(odd){transform:rotate(-1deg)}
+  .item:nth-child(even){transform:rotate(1deg)}
+  .kind{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .item img,.item video{width:100%;height:150px;object-fit:cover;border-radius:10px;background:#000;display:block}
+  .cap{font-family:Caveat,cursive;font-size:1.5rem;line-height:1.15;text-align:center;margin:8px 4px 2px;color:#4a3a28}
+  .remove{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:15px;cursor:pointer}
+  .empty{color:var(--muted);margin-top:6px}
+  .consent{display:flex;gap:10px;align-items:flex-start;color:var(--muted);line-height:1.5;margin-top:20px;font-size:14px}
+  .consent input{margin-top:2px;width:17px;height:17px;flex:0 0 auto}
+  .btn{appearance:none;border:0;border-radius:999px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .btn-primary{background:#111;color:#fff}
+  .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed}
+  .seal{width:100%;margin-top:16px;padding:16px;font-size:16px}
+  .progress{display:none;margin-top:14px}
+  .bar{height:8px;border-radius:999px;background:#eee;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .35s ease}
+  .progress p{color:var(--muted);margin:8px 0 0;font-size:14px}
+  .success{display:none;text-align:center}
+  .success .big{font-size:40px}
+  .success p{color:var(--muted);line-height:1.55}
+  .modal{position:fixed;inset:0;background:rgba(43,32,20,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .modal.open{display:flex}
+  .modal-card{background:#fffdf7;border-radius:8px;padding:16px 16px 20px;max-width:680px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.35);transform:rotate(-.4deg)}
+  .modal-card h3{font-family:Caveat,cursive;font-size:2rem;margin:0 0 10px}
+  .modal-card video{width:100%;border-radius:4px;background:#000;aspect-ratio:4/3;object-fit:cover}
+  .modal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .rec-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#d33;vertical-align:middle;margin-right:6px;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  @media (max-width:560px){section{padding:18px 18px 26px}h1{font-size:48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><span class="tape left"></span><span class="tape right"></span><img src="visuel-polaroid.jpg" alt="Mur de photos instantanées de la classe"></div>
+  <header>
+    <h1>goûter 209 🎉</h1>
+    <p class="sub">Prends des photos et des petites vidéos du goûter.<br>Elles partent dans la capsule, on les reverra en fin d’année.</p>
+  </header>
+
+  <section id="composer">
+    <label for="name">Ton prénom</label>
+    <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="Ex. Léa">
+
+    <div class="big-row">
+      <button class="big-btn" id="photoButton" type="button"><span class="icon">📸</span>Prendre une photo</button>
+      <button class="big-btn alt" id="videoButton" type="button"><span class="icon">🎥</span>Filmer un moment</button>
+    </div>
+    <p class="hint">Vidéo courte : 1 minute maximum, c’est parfait pour un souvenir.</p>
+
+    <label for="caption" style="display:block;margin-top:16px">La légende sous ton polaroid <span style="color:var(--muted);font-weight:400">(facultatif, écrite avant la prise)</span></label>
+    <input id="caption" type="text" maxlength="150" placeholder="Ex. le goûter avant les vacances !">
+
+    <div class="error" id="error" role="alert"></div>
+  </section>
+
+  <section id="coffret">
+    <div class="coffret-head"><h2 style="margin:0">Tes souvenirs du goûter</h2><span class="badge" id="coffretBadge">0 élément</span></div>
+    <p class="empty" id="emptyBox">Vide pour l’instant. À toi de jouer 📸</p>
+    <div class="items" id="items"></div>
+    <label class="consent">
+      <input id="consent" type="checkbox">
+      <span>J’accepte que lou voie mes photos et vidéos pour préparer la révélation de la capsule en classe en fin d’année.</span>
+    </label>
+    <button class="btn btn-primary seal" id="sealButton" type="button" disabled>🔒 Envoyer dans la capsule</button>
+    <div class="progress" id="progress"><div class="bar"><i id="progressBar"></i></div><p id="progressText"></p></div>
+    <p class="hint">Personne d’autre ne voit tes dépôts : ça part direct dans le coffre, scellé jusqu’à la fin d’année.</p>
+  </section>
+
+  <section class="success" id="successBox" aria-live="polite">
+    <div class="big">🎉</div>
+    <h2>C’est dans la capsule, <span id="successName"></span> !</h2>
+    <p id="successText"></p>
+    <button class="btn btn-primary" id="againButton" type="button">Prendre d’autres souvenirs</button>
+  </section>
+</div>
+
+<div class="modal" id="cameraModal" role="dialog" aria-label="Appareil photo">
+  <div class="modal-card">
+    <h3 id="cameraTitle">Prendre une photo</h3>
+    <video id="cameraPreview" autoplay playsinline muted></video>
+    <p class="hint" id="cameraStatus"></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="snapButton" type="button">📸 Capturer</button>
+      <button class="btn btn-primary" id="recordButton" type="button" hidden>⏺ Commencer</button>
+      <button class="btn btn-ghost" id="cameraClose" type="button">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Même coffre central que la capsule 209 (dépôt-seul : on peut déposer, jamais relire).
+  const VAULT = {
+    url: "https://zjpxruwhecvrarplkikb.supabase.co",
+    anonKey: "sb_publishable_peYWdJYmpNowweSWMqD8MQ_UU4UrU8H"
+  };
+  // Marqueur goûter : lou retrouve ces dépôts dans son tableau de bord grâce au préfixe.
+  const PREFIX = "🎉 Goûter 17 déc — ";
+  const labels = {photo:'Photo', video:'Vidéo'};
+  const icons = {photo:'📸', video:'🎥'};
+  let coffret = [];
+  let captureType = 'photo';
+
+  const $ = (id) => document.getElementById(id);
+  const escapeHtml = (v) => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function showError(msg){
+    const box = $('error'); box.textContent = msg; box.style.display = 'block';
+    box.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+  function clearError(){ $('error').style.display = 'none'; }
+
+  // Sauvegarde sans perte sur l'appareil tant que ce n'est pas envoyé (base séparée de la capsule).
+  let idb = null;
+  function openDb(){
+    return new Promise(resolve=>{
+      if(!window.indexedDB) return resolve(null);
+      const req = indexedDB.open('gouter209', 1);
+      req.onupgradeneeded = ()=>{ req.result.createObjectStore('coffret', {keyPath:'id'}); };
+      req.onsuccess = ()=>resolve(req.result);
+      req.onerror = ()=>resolve(null);
+    });
+  }
+  async function saveDraft(){
+    if(!idb) idb = await openDb();
+    if(!idb) return;
+    try{
+      const tx = idb.transaction('coffret','readwrite');
+      const store = tx.objectStore('coffret');
+      store.clear();
+      coffret.forEach(i=>store.put({id:i.id, type:i.type, content:i.content||'', file:i.file||null}));
+    }catch(e){}
+  }
+  async function restoreDraft(){
+    if(!idb) idb = await openDb();
+    if(!idb) return;
+    const items = await new Promise(resolve=>{
+      try{
+        const req = idb.transaction('coffret').objectStore('coffret').getAll();
+        req.onsuccess = ()=>resolve(req.result||[]);
+        req.onerror = ()=>resolve([]);
+      }catch(e){ resolve([]); }
+    });
+    items.forEach(i=>{ if(i.file) coffret.push({id:i.id, type:i.type, content:i.content||'', file:i.file,
+      previewUrl:URL.createObjectURL(i.file)}); });
+  }
+
+  function renderCoffret(){
+    saveDraft();
+    const n = coffret.length;
+    $('coffretBadge').textContent = n + (n > 1 ? ' éléments' : ' élément');
+    $('emptyBox').style.display = n ? 'none' : 'block';
+    $('sealButton').disabled = n === 0;
+    $('sealButton').textContent = n
+      ? `🔒 Envoyer ${n} souvenir${n>1?'s':''} dans la capsule`
+      : '🔒 Envoyer dans la capsule';
+    $('items').innerHTML = coffret.map(item => {
+      let body = item.type === 'photo'
+        ? `<img alt="Photo du goûter" src="${item.previewUrl}">`
+        : `<video controls playsinline src="${item.previewUrl}"></video>`;
+      if(item.content) body += `<p class="cap">${escapeHtml(item.content)}</p>`;
+      return `<article class="item"><button class="remove" type="button" data-remove="${item.id}" aria-label="Retirer">×</button><div class="kind">${icons[item.type]} ${labels[item.type]}</div>${body}</article>`;
+    }).join('');
+    document.querySelectorAll('[data-remove]').forEach(btn => btn.addEventListener('click', ()=>{
+      const item = coffret.find(i => i.id === btn.dataset.remove);
+      if(item && item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      coffret = coffret.filter(i => i.id !== btn.dataset.remove);
+      renderCoffret();
+    }));
+  }
+
+  function addCaptured(file, type){
+    const caption = $('caption').value.trim();
+    coffret.push({id:Math.random().toString(36).slice(2), type, content:caption,
+      file, previewUrl:URL.createObjectURL(file)});
+    $('caption').value = '';
+    renderCoffret();
+    $('coffret').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  // --- Capture directe depuis le navigateur ---
+  let cameraStream = null, recorder = null, recordChunks = [], recordTimer = null, recordSeconds = 0;
+  function stopCamera(){
+    if(recordTimer){ clearInterval(recordTimer); recordTimer = null; }
+    if(recorder && recorder.state !== 'inactive'){ try{ recorder.stop(); }catch(e){} }
+    recorder = null;
+    if(cameraStream){ cameraStream.getTracks().forEach(t=>t.stop()); cameraStream = null; }
+    $('cameraModal').classList.remove('open');
+  }
+  async function openCamera(type){
+    clearError();
+    captureType = type;
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      return showError('Ton navigateur ne permet pas la capture directe. Essaie avec Safari ou Chrome sur ta tablette.');
+    }
+    const isVideo = type === 'video';
+    $('cameraTitle').textContent = isVideo ? 'Filmer un moment du goûter' : 'Prendre une photo du goûter';
+    $('snapButton').hidden = isVideo;
+    $('recordButton').hidden = !isVideo;
+    $('recordButton').textContent = '⏺ Commencer';
+    $('cameraStatus').textContent = 'Ouverture de la caméra…';
+    $('cameraModal').classList.add('open');
+    try{
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video:{facingMode:{ideal:'environment'}}, audio:isVideo
+      });
+      $('cameraPreview').srcObject = cameraStream;
+      $('cameraStatus').textContent = isVideo ? 'Prêt. Appuie sur Commencer, puis sur Arrêter (1 minute max).' : 'Cadre ta photo, puis Capturer.';
+    }catch(e){
+      stopCamera();
+      showError('Caméra refusée ou introuvable. Autorise la caméra dans le navigateur, puis réessaie.');
+    }
+  }
+  $('photoButton').addEventListener('click', ()=>openCamera('photo'));
+  $('videoButton').addEventListener('click', ()=>openCamera('video'));
+  $('cameraClose').addEventListener('click', stopCamera);
+  $('snapButton').addEventListener('click', ()=>{
+    const v = $('cameraPreview');
+    if(!v.videoWidth) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = v.videoWidth; canvas.height = v.videoHeight;
+    canvas.getContext('2d').drawImage(v, 0, 0);
+    canvas.toBlob(blob=>{
+      if(!blob) return;
+      stopCamera();
+      addCaptured(new File([blob], 'gouter-photo.jpg', {type:'image/jpeg'}), 'photo');
+    }, 'image/jpeg', .9);
+  });
+  $('recordButton').addEventListener('click', ()=>{
+    if(recorder && recorder.state === 'recording'){ recorder.stop(); return; }
+    if(!cameraStream) return;
+    const mime = ['video/mp4','video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+    recordChunks = [];
+    try{ recorder = new MediaRecorder(cameraStream, mime ? {mimeType:mime} : undefined); }
+    catch(e){ $('cameraStatus').textContent = 'Enregistrement impossible sur ce navigateur.'; return; }
+    recorder.ondataavailable = e=>{ if(e.data.size) recordChunks.push(e.data); };
+    recorder.onstop = ()=>{
+      const type = recorder.mimeType || 'video/webm';
+      const ext = type.includes('mp4') ? 'mp4' : 'webm';
+      const blob = new Blob(recordChunks, {type});
+      stopCamera();
+      if(blob.size) addCaptured(new File([blob], 'gouter-video.' + ext, {type}), 'video');
+    };
+    recorder.start();
+    recordSeconds = 0;
+    $('recordButton').textContent = '⏹ Arrêter';
+    $('cameraStatus').innerHTML = '<span class="rec-dot"></span>Ça filme… 0 s';
+    recordTimer = setInterval(()=>{
+      recordSeconds++;
+      $('cameraStatus').innerHTML = '<span class="rec-dot"></span>Ça filme… ' + recordSeconds + ' s';
+      if(recordSeconds >= 60 && recorder && recorder.state === 'recording') recorder.stop();
+    }, 1000);
+  });
+
+  // --- Envoi dans le coffre de la capsule ---
+  async function shrinkPhoto(file){
+    if(!file.type.startsWith('image/') || file.type === 'image/gif' || file.size < 600*1024) return file;
+    try{
+      const bmp = await createImageBitmap(file);
+      const scale = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
+      canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.85));
+      if(blob && blob.size < file.size) return new File([blob], file.name.replace(/\.[^.]+$/,'') + '.jpg', {type:'image/jpeg'});
+    }catch(e){}
+    return file;
+  }
+  async function withRetry(fn){
+    let lastError;
+    for(let attempt = 0; attempt < 3; attempt++){
+      try{ return await fn(); }
+      catch(e){ lastError = e; await new Promise(r=>setTimeout(r, 1200 * (attempt + 1))); }
+    }
+    throw lastError;
+  }
+  async function uploadMedia(name, item){
+    item = Object.assign({}, item, {file: await shrinkPhoto(item.file)});
+    const ext = (item.file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const path = encodeURIComponent(name) + '/gouter-' + Date.now() + '-' + Math.random().toString(36).slice(2,9) + '.' + ext;
+    const res = await fetch(VAULT.url + '/storage/v1/object/capsule-media/' + path, {
+      method:'POST',
+      headers:{'apikey':VAULT.anonKey,'Authorization':'Bearer '+VAULT.anonKey,'Content-Type':item.file.type || 'application/octet-stream','x-upsert':'false'},
+      body:item.file
+    });
+    if(!res.ok) throw new Error('upload');
+    return path;
+  }
+  async function insertDeposit(name, item, mediaPath){
+    const res = await fetch(VAULT.url + '/rest/v1/capsule_deposits', {
+      method:'POST',
+      headers:{'apikey':VAULT.anonKey,'Authorization':'Bearer '+VAULT.anonKey,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({prenom:name, type:item.type, contenu:PREFIX + (item.content || 'souvenir du goûter'), media_path:mediaPath || null, media_name:item.file ? item.file.name : null})
+    });
+    if(!res.ok) throw new Error('insert');
+  }
+
+  $('sealButton').addEventListener('click', async ()=>{
+    clearError();
+    const name = $('name').value.trim();
+    if(!name) return showError('Il manque ton prénom : on veut savoir qui a pris ces souvenirs.');
+    if(!coffret.length) return showError('Tu n’as encore rien pris : une petite photo pour commencer ?');
+    if(!$('consent').checked) return showError('Coche la case d’accord, puis on envoie dans la capsule.');
+    try{ localStorage.setItem('capsule209-prenom', name); }catch(e){}
+    const button = $('sealButton');
+    button.disabled = true;
+    $('progress').style.display = 'block';
+    const total = coffret.length;
+    let done = 0;
+    try{
+      for(const item of [...coffret]){
+        $('progressText').textContent = `On envoie dans la capsule… ${done} / ${total}`;
+        $('progressBar').style.width = Math.round(done/total*100) + '%';
+        const mediaPath = await withRetry(()=>uploadMedia(name, item));
+        await withRetry(()=>insertDeposit(name, item, mediaPath));
+        if(item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+        coffret = coffret.filter(i => i.id !== item.id);
+        done++;
+        renderCoffret();
+      }
+      $('progressBar').style.width = '100%';
+      $('progressText').textContent = `C’est fait : ${total} souvenir${total>1?'s':''} dans la capsule.`;
+      $('successName').textContent = name;
+      $('successText').textContent = `${total} souvenir${total>1?'s':''} du goûter scellé${total>1?'s':''} dans la capsule. On les reverra en fin d’année. Tu peux en prendre d’autres !`;
+      $('successBox').style.display = 'block';
+      $('consent').checked = false;
+      $('successBox').scrollIntoView({behavior:'smooth', block:'center'});
+    }catch(e){
+      showError(done
+        ? `Une partie est partie (${done} / ${total}), mais la suite a coincé. Vérifie ta connexion et réessaie d’envoyer ce qui reste — rien n’est perdu.`
+        : 'Oups, ça n’a pas pu partir dans la capsule. Vérifie ta connexion et réessaie — tes souvenirs sont toujours là.');
+    }finally{
+      button.disabled = coffret.length === 0;
+      setTimeout(()=>{ $('progress').style.display = 'none'; }, 2600);
+    }
+  });
+
+  $('againButton').addEventListener('click', ()=>{
+    $('successBox').style.display = 'none';
+    $('composer').scrollIntoView({behavior:'smooth'});
+  });
+
+  $('name').addEventListener('input', ()=>{
+    try{ localStorage.setItem('capsule209-prenom', $('name').value.trim()); }catch(e){}
+  });
+  const savedName = localStorage.getItem('capsule209-prenom');
+  if(savedName) $('name').value = savedName;
+  restoreDraft().then(renderCoffret);
+  renderCoffret();
+})();
+</script>
+</body>
+</html>
