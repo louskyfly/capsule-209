@@ -220,7 +220,9 @@
   <div class="stack" id="revealWall"></div>
   <div class="reveal-bar">
     <span class="reveal-count" id="revealCount"></span>
-    <button class="btn btn-ghost" id="revealReplay" type="button">↻ Rejouer</button>
+    <button class="btn btn-primary" id="revealNext" type="button" style="font-size:1.15rem;padding:14px 26px">Photo suivante →</button>
+    <button class="btn btn-ghost" id="revealAuto" type="button">▶ Lecture auto</button>
+    <button class="btn btn-ghost" id="revealReplay" type="button">↻ Recommencer</button>
   </div>
 </div>
 
@@ -540,36 +542,55 @@
   }
   $('qrButton').addEventListener('click', ()=>openFullscreen('qrOverlay'));
   $('qrClose').addEventListener('click', ()=>closeFullscreen('qrOverlay'));
-  let revealTimer = null;
-  async function playReveal(){
-    await loadDeposits();
-    const list = gouterDeposits();
-    if(!list.length){ alert('Aucune photo du goûter pour l’instant : la pile est vide !'); return; }
+  let revealTimer = null, revealList = [], revealShown = 0, revealAuto = false;
+  function revealCard(d,i){
     const xs = [-30,-14,0,16,30,-22,10,-8,24,-18];
     const ys = [-12,8,-6,12,0,14,-10,6,-14,10];
-    $('revealWall').innerHTML = list.map((d,i)=>{
-      const tilt = (i % 2 ? 1 : -1) * (1.5 + (i % 4));
-      const media = d.type === 'video'
-        ? `<video src="${d.mediaUrl}" autoplay muted loop playsinline></video>`
-        : `<img alt="Photo du goûter par ${escapeHtml(d.prenom)}" src="${d.mediaUrl}">`;
-      return `<article class="pol" style="--tilt:${tilt}deg;--x:${xs[i%xs.length]}px;--y:${ys[i%ys.length]}px;z-index:${i+1};animation-delay:${(i*0.9).toFixed(2)}s">
-        ${media}
-        ${gouterCaption(d) ? `<div class="cap">${escapeHtml(gouterCaption(d))}</div>` : '<div class="cap">&nbsp;</div>'}
-        <div class="who">${escapeHtml(d.prenom)}</div>
-      </article>`;
-    }).join('');
+    const tilt = (i % 2 ? 1 : -1) * (1.5 + (i % 4));
+    const media = d.type === 'video'
+      ? `<video src="${d.mediaUrl}" autoplay muted loop playsinline></video>`
+      : `<img alt="Photo du goûter par ${escapeHtml(d.prenom)}" src="${d.mediaUrl}">`;
+    return `<article class="pol" style="--tilt:${tilt}deg;--x:${xs[i%xs.length]}px;--y:${ys[i%ys.length]}px;z-index:${i+1}">
+      ${media}
+      ${gouterCaption(d) ? `<div class="cap">${escapeHtml(gouterCaption(d))}</div>` : '<div class="cap">&nbsp;</div>'}
+      <div class="who">${escapeHtml(d.prenom)}</div>
+    </article>`;
+  }
+  function revealUpdateBar(){
+    $('revealCount').textContent = revealShown + ' / ' + revealList.length + ' polaroids';
+    $('revealNext').textContent = revealShown >= revealList.length ? '🎉 C’est la dernière !' : 'Photo suivante →';
+    $('revealNext').disabled = revealShown >= revealList.length;
+    $('revealAuto').textContent = revealAuto ? '⏸ Pause auto' : '▶ Lecture auto';
+  }
+  function revealNextPhoto(){
+    if(revealShown >= revealList.length){ revealAuto = false; clearInterval(revealTimer); revealUpdateBar(); return; }
+    $('revealWall').insertAdjacentHTML('beforeend', revealCard(revealList[revealShown], revealShown));
+    revealShown++;
+    revealUpdateBar();
+  }
+  async function playReveal(){
+    await loadDeposits();
+    revealList = gouterDeposits();
+    if(!revealList.length){ alert('Aucune photo du goûter pour l’instant : la pile est vide !'); return; }
+    revealShown = 0; revealAuto = false; clearInterval(revealTimer);
+    $('revealWall').innerHTML = '';
     openFullscreen('revealOverlay');
-    clearInterval(revealTimer);
-    const started = Date.now();
-    const tick = ()=>{
-      const shown = Math.min(list.length, Math.floor((Date.now()-started)/900) + 1);
-      $('revealCount').textContent = shown + ' / ' + list.length + ' polaroids';
-      if(shown >= list.length) clearInterval(revealTimer);
-    };
-    tick(); revealTimer = setInterval(tick, 200);
+    revealNextPhoto();
   }
   $('revealButton').addEventListener('click', playReveal);
   $('revealReplay').addEventListener('click', playReveal);
+  $('revealNext').addEventListener('click', revealNextPhoto);
+  $('revealWall').addEventListener('click', revealNextPhoto);
+  $('revealAuto').addEventListener('click', ()=>{
+    revealAuto = !revealAuto;
+    clearInterval(revealTimer);
+    if(revealAuto) revealTimer = setInterval(revealNextPhoto, 1600);
+    revealUpdateBar();
+  });
+  document.addEventListener('keydown', e=>{
+    if(!$('revealOverlay').classList.contains('open')) return;
+    if(e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter'){ e.preventDefault(); revealNextPhoto(); }
+  });
   $('revealClose').addEventListener('click', ()=>{
     clearInterval(revealTimer); document.querySelectorAll('#revealWall video').forEach(v=>v.pause());
     closeFullscreen('revealOverlay');
