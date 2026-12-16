@@ -58,7 +58,7 @@
   /* Direction Polaroid */
   body{background:#e9e1d2;background-image:radial-gradient(rgba(90,70,40,.14) 1px,transparent 1.5px);background-size:16px 16px}
   .hero{position:relative;margin-bottom:8px}
-  .hero img{width:min(100%,calc(72vh * 4 / 3));height:auto;aspect-ratio:4/3;max-height:72vh;margin:0 auto;object-fit:cover;object-position:center;display:block;border:10px solid #fff;border-bottom:34px solid #fff;border-radius:6px;box-shadow:0 16px 34px rgba(60,45,20,.28);transform:rotate(-.6deg)}
+  .hero img{width:min(100%,calc(72vh * 4 / 3));height:auto;aspect-ratio:4/3;max-height:72vh;margin:0 auto;object-fit:contain;background:#fff;object-position:center;display:block;border:10px solid #fff;border-bottom:34px solid #fff;border-radius:6px;box-shadow:0 16px 34px rgba(60,45,20,.28);transform:rotate(-.6deg)}
   .tape{position:absolute;top:-12px;width:120px;height:28px;background:rgba(245,197,66,.55);border-left:1px dashed rgba(0,0,0,.18);border-right:1px dashed rgba(0,0,0,.18);z-index:2}
   .tape.left{left:26px;transform:rotate(-38deg)}
   .tape.right{right:26px;transform:rotate(38deg)}
@@ -113,10 +113,10 @@
   .fullscreen.open{display:flex}
   .fullscreen h2{font-family:Caveat,cursive;font-size:3.2rem;margin:0 0 8px;text-align:center}
   .fullscreen img.qr{width:min(72vmin,560px);height:auto;background:#fff;padding:18px;border-radius:8px;box-shadow:0 20px 50px rgba(60,45,20,.3);transform:rotate(-1deg)}
-  .stack{position:relative;width:min(94vw,1020px);height:min(74vh,780px);margin-top:6px}
-  .stack .pol{position:absolute;inset:0;margin:auto;width:min(90vw,880px);height:100%;background:#fff;padding:16px 16px 12px;border-radius:6px;box-shadow:0 24px 60px rgba(60,45,20,.38);opacity:0;animation:drop .85s cubic-bezier(.25,1.25,.4,1) forwards}
+  .stack{position:relative;width:min(96vw,1240px);height:min(76vh,840px);margin-top:6px}
+  .stack .pol{position:absolute;inset:0;margin:auto;width:min(94vw,1180px);height:100%;background:#fff;padding:16px 16px 12px;border-radius:6px;box-shadow:0 24px 60px rgba(60,45,20,.38);opacity:0;animation:drop .85s cubic-bezier(.25,1.25,.4,1) forwards}
   .stack .pol::before{content:"";position:absolute;top:-14px;left:50%;width:130px;height:32px;margin-left:-65px;background:rgba(245,197,66,.55);border-left:1px dashed rgba(0,0,0,.18);border-right:1px dashed rgba(0,0,0,.18);transform:rotate(-3deg);z-index:2}
-  .stack .pol img,.stack .pol video{width:100%;height:calc(100% - 96px);object-fit:cover;border-radius:4px;background:#000;display:block}
+  .stack .pol img,.stack .pol video{width:100%;height:calc(100% - 96px);object-fit:contain;border-radius:4px;background:#f4efe4;display:block}
   .stack .pol .cap{font-size:2.1rem;line-height:1.05;text-align:center;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .stack .pol .who{text-align:center;color:var(--muted);font-size:1rem}
   .reveal-bar{display:flex;gap:14px;align-items:center;margin-top:14px}
