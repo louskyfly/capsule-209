@@ -76,6 +76,12 @@
     <p class="sub">Prends des photos et des petites vidéos du goûter.<br>Elles partent dans la capsule, on les reverra en fin d’année.</p>
   </header>
 
+  <section id="closedBox" hidden style="text-align:center">
+    <div style="font-size:44px">🎉</div>
+    <h2>Le goûter est terminé !</h2>
+    <p class="sub">Les envois sont fermés. Tous vos souvenirs sont dans la capsule,<br>on les reverra ensemble en fin d’année. Merci la 209 !</p>
+  </section>
+
   <section id="composer">
     <label for="name">Ton prénom</label>
     <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="Ex. Léa">
@@ -334,8 +340,29 @@
     if(!res.ok) throw new Error('insert');
   }
 
+
+  // --- Goûter ouvert ou fermé ? (lou peut fermer les envois depuis son admin) ---
+  let gouterOpen = true;
+  async function checkGouterState(){
+    try{
+      const res = await fetch(VAULT.url + "/rest/v1/capsule_settings?key=eq.gouter_ouvert&select=value", {
+        headers:{'apikey':VAULT.anonKey,'Authorization':'Bearer '+VAULT.anonKey}
+      });
+      if(!res.ok) return gouterOpen;
+      const rows = await res.json();
+      gouterOpen = !rows.length || rows[0].value !== 'false';
+    }catch(e){ /* pas de réseau : on laisse essayer, le coffre bloquera si c'est fermé */ }
+    $('closedBox').hidden = gouterOpen;
+    $('composer').style.display = gouterOpen ? '' : 'none';
+    $('coffret').style.display = gouterOpen ? '' : 'none';
+    return gouterOpen;
+  }
+  checkGouterState();
+  setInterval(checkGouterState, 20000);
+
   $('sealButton').addEventListener('click', async ()=>{
     clearError();
+    if(!(await checkGouterState())) return showError('Le goûter est terminé : les envois sont fermés. Tes souvenirs déjà envoyés sont bien dans la capsule.');
     const name = $('name').value.trim();
     if(!name) return showError('Il manque ton prénom : on veut savoir qui a pris ces souvenirs.');
     if(!coffret.length) return showError('Tu n’as encore rien pris : une petite photo pour commencer ?');

@@ -97,6 +97,30 @@
   .recent-item{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
   .recent-item:last-child{border-bottom:0}
   .recent-item span{color:var(--muted);font-size:.88rem;white-space:nowrap}
+
+  .gouter-panel{background:#fffdf7;border:2px dashed #e8b93e;border-radius:8px;padding:16px;margin:16px 0;box-shadow:0 8px 20px rgba(90,64,32,.12)}
+  .gouter-panel h3{font-family:Caveat,cursive;font-size:2rem;margin:0}
+  .gouter-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+  .gouter-status{font-weight:700}
+  .gouter-status.open{color:#1d7a3a}.gouter-status.closed{color:#b3261e}
+  .gouter-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+  .gouter-item{background:#fff;border-radius:4px;box-shadow:0 6px 14px rgba(60,45,20,.18);padding:8px 8px 12px;transform:rotate(-1deg)}
+  .gouter-item:nth-child(even){transform:rotate(1deg)}
+  .gouter-item img,.gouter-item video{width:100%;height:110px;object-fit:cover;border-radius:3px;background:#000;display:block}
+  .gouter-item .who{font-family:Caveat,cursive;font-size:1.25rem;line-height:1.1;margin-top:6px}
+  .gouter-item .when{color:var(--muted);font-size:.8rem}
+  .fullscreen{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#e9e1d2;background-image:radial-gradient(rgba(90,70,40,.14) 1px,transparent 1.5px);background-size:16px 16px;overflow:auto}
+  .fullscreen.open{display:flex}
+  .fullscreen h2{font-family:Caveat,cursive;font-size:3.2rem;margin:0 0 8px;text-align:center}
+  .fullscreen img.qr{width:min(72vmin,560px);height:auto;background:#fff;padding:18px;border-radius:8px;box-shadow:0 20px 50px rgba(60,45,20,.3);transform:rotate(-1deg)}
+  .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;width:100%;max-width:1400px;padding:10px}
+  .wall .pol{background:#fff;padding:10px 10px 14px;border-radius:4px;box-shadow:0 14px 30px rgba(60,45,20,.28);position:relative;opacity:0;animation:pop .7s cubic-bezier(.2,1.4,.4,1) forwards}
+  .wall .pol::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:24px;margin-left:-45px;background:rgba(245,197,66,.55);border-left:1px dashed rgba(0,0,0,.18);border-right:1px dashed rgba(0,0,0,.18);transform:rotate(-3deg);z-index:2}
+  .wall .pol img,.wall .pol video{width:100%;height:190px;object-fit:cover;border-radius:3px;background:#000;display:block}
+  .wall .pol .cap{font-size:1.45rem}
+  .wall .pol .who{text-align:center;color:var(--muted);font-size:.85rem}
+  @keyframes pop{from{opacity:0;transform:translateY(50px) scale(.7) rotate(0deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(var(--tilt,0deg))}}
+  .fs-close{position:fixed;top:16px;right:16px;z-index:61}
 </style>
 </head>
 <body>
@@ -132,6 +156,19 @@
       </div>
     </div>
 
+
+    <div class="gouter-panel" id="gouterPanel">
+      <h3>🎉 Goûter 209 — demain en direct</h3>
+      <p class="gouter-status open" id="gouterStatus">État des envois : …</p>
+      <div class="gouter-actions">
+        <button class="btn btn-primary" id="qrButton" type="button">📱 QR code en grand</button>
+        <button class="btn btn-primary" id="revealButton" type="button">✨ Reveal : le mur de polaroids</button>
+        <button class="btn btn-ghost" id="toggleGouterButton" type="button">🔒 Fermer le goûter</button>
+        <button class="btn btn-ghost" id="gouterRefreshButton" type="button">Actualiser</button>
+      </div>
+      <p class="meta" id="gouterCount"></p>
+      <div class="gouter-list" id="gouterList"></div>
+    </div>
     <div id="dashboard">
       <div class="dash" id="kpis"></div>
       <div class="dash-grid">
@@ -151,6 +188,21 @@
     <div id="groups"></div>
     <p class="empty" id="emptyBox" hidden>Rien pour l’instant.</p>
   </section>
+</div>
+
+
+<div class="fullscreen" id="qrOverlay">
+  <button class="btn btn-ghost fs-close" id="qrClose" type="button">Fermer ✕</button>
+  <h2>goûter 209 🎉</h2>
+  <p class="sub" style="text-align:center;font-size:1.15rem">Scannez avec vos tablettes, prenez des photos et des vidéos du goûter !</p>
+  <img class="qr" src="qr-gouter.png" alt="QR code de la page Goûter 209">
+  <p class="meta">louskyfly.github.io/capsule-209/gouter.html</p>
+</div>
+
+<div class="fullscreen" id="revealOverlay">
+  <button class="btn btn-ghost fs-close" id="revealClose" type="button">Fermer ✕</button>
+  <h2>notre goûter 🎉📸</h2>
+  <div class="wall" id="revealWall"></div>
 </div>
 
 <div class="stage" id="stage" aria-live="polite">
@@ -378,7 +430,90 @@
       <div class="rank"><span>Élèves participants</span><b>${names.length}</b></div>`;
   }
 
+
+  // --- Goûter 209 : suivi en direct, QR, fermeture, reveal ---
+  const GOUTER_PREFIX = '🎉 Goûter 17 déc';
+  let gouterOpen = true;
+  const gouterDeposits = () => deposits.filter(d => (d.contenu || '').startsWith(GOUTER_PREFIX));
+  const gouterCaption = d => (d.contenu || '').replace(GOUTER_PREFIX + ' — ', '').trim();
+
+  async function loadGouterState(){
+    try{
+      const res = await api('/rest/v1/capsule_settings?key=eq.gouter_ouvert&select=value');
+      if(res.ok){
+        const rows = await res.json();
+        gouterOpen = !rows.length || rows[0].value !== 'false';
+      }
+    }catch(e){}
+    const st = $('gouterStatus');
+    st.textContent = gouterOpen ? '🟢 Envois ouverts : la classe peut envoyer photos et vidéos.' : '🔴 Goûter fermé : plus aucun envoi possible.';
+    st.className = 'gouter-status ' + (gouterOpen ? 'open' : 'closed');
+    $('toggleGouterButton').textContent = gouterOpen ? '🔒 Fermer le goûter' : '🔓 Rouvrir le goûter';
+  }
+  async function setGouterOpen(open){
+    const res = await api('/rest/v1/capsule_settings', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
+      body:JSON.stringify({key:'gouter_ouvert', value:String(open), updated_at:new Date().toISOString()})
+    });
+    if(!res.ok){ alert('Ça n’a pas marché. Vérifie ta connexion et réessaie.'); return; }
+    await loadGouterState();
+  }
+  function renderGouter(){
+    const list = [...gouterDeposits()].reverse();
+    const names = [...new Set(list.map(d=>d.prenom))];
+    $('gouterCount').textContent = list.length
+      ? list.length + ' souvenir(s) du goûter · ' + names.length + ' élève(s) : ' + names.join(', ')
+      : 'Aucun souvenir du goûter pour l’instant.';
+    $('gouterList').innerHTML = list.map(d=>`
+      <article class="gouter-item">
+        ${mediaHtml(d)}
+        <div class="who">${escapeHtml(d.prenom)}</div>
+        ${gouterCaption(d) ? `<div class="cap">${escapeHtml(gouterCaption(d))}</div>` : ''}
+        <div class="when">${icons[d.type] || ''} ${new Date(d.created_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>
+      </article>`).join('');
+  }
+  $('toggleGouterButton').addEventListener('click', async ()=>{
+    if(gouterOpen && !confirm('Fermer le goûter ? Les élèves ne pourront plus envoyer de photos ni de vidéos.')) return;
+    await setGouterOpen(!gouterOpen);
+  });
+  $('gouterRefreshButton').addEventListener('click', async ()=>{ await loadDeposits(); });
+  function openFullscreen(id){
+    $(id).classList.add('open');
+    if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+  }
+  function closeFullscreen(id){
+    $(id).classList.remove('open');
+    if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  }
+  $('qrButton').addEventListener('click', ()=>openFullscreen('qrOverlay'));
+  $('qrClose').addEventListener('click', ()=>closeFullscreen('qrOverlay'));
+  $('revealButton').addEventListener('click', async ()=>{
+    await loadDeposits();
+    const list = gouterDeposits();
+    if(!list.length){ alert('Aucune photo du goûter pour l’instant : le mur est vide !'); return; }
+    $('revealWall').innerHTML = list.map((d,i)=>{
+      const tilt = (i % 2 ? 1 : -1) * (1 + (i % 3));
+      const media = d.type === 'video'
+        ? `<video src="${d.mediaUrl}" autoplay muted loop playsinline></video>`
+        : `<img alt="Photo du goûter par ${escapeHtml(d.prenom)}" src="${d.mediaUrl}">`;
+      return `<article class="pol" style="--tilt:${tilt}deg;animation-delay:${(i*0.18).toFixed(2)}s">
+        ${media}
+        ${gouterCaption(d) ? `<div class="cap">${escapeHtml(gouterCaption(d))}</div>` : ''}
+        <div class="who">${escapeHtml(d.prenom)}</div>
+      </article>`;
+    }).join('');
+    openFullscreen('revealOverlay');
+    $('revealOverlay').scrollTop = 0;
+  });
+  $('revealClose').addEventListener('click', ()=>{
+    document.querySelectorAll('#revealWall video').forEach(v=>v.pause());
+    closeFullscreen('revealOverlay');
+  });
+  setInterval(()=>{ if(!$('adminCard').hidden) loadDeposits(); }, 30000);
+
   function render(){
+    renderGouter(); loadGouterState();
     renderDashboard();
     const list = filtered();
     $('totalCount').textContent = deposits.length;
