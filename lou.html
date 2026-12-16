@@ -113,15 +113,15 @@
   .fullscreen.open{display:flex}
   .fullscreen h2{font-family:Caveat,cursive;font-size:3.2rem;margin:0 0 8px;text-align:center}
   .fullscreen img.qr{width:min(72vmin,560px);height:auto;background:#fff;padding:18px;border-radius:8px;box-shadow:0 20px 50px rgba(60,45,20,.3);transform:rotate(-1deg)}
-  .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;width:100%;max-width:1500px;padding:10px}
-  .wall.dense{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
-  .wall.dense .pol img,.wall.dense .pol video{height:132px}
-  .wall .pol{background:#fff;padding:10px 10px 14px;border-radius:4px;box-shadow:0 14px 30px rgba(60,45,20,.28);position:relative;opacity:0;animation:pop .7s cubic-bezier(.2,1.4,.4,1) forwards}
-  .wall .pol::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:24px;margin-left:-45px;background:rgba(245,197,66,.55);border-left:1px dashed rgba(0,0,0,.18);border-right:1px dashed rgba(0,0,0,.18);transform:rotate(-3deg);z-index:2}
-  .wall .pol img,.wall .pol video{width:100%;height:190px;object-fit:cover;border-radius:3px;background:#000;display:block}
-  .wall .pol .cap{font-size:1.45rem}
-  .wall .pol .who{text-align:center;color:var(--muted);font-size:.85rem}
-  @keyframes pop{from{opacity:0;transform:translateY(50px) scale(.7) rotate(0deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(var(--tilt,0deg))}}
+  .stack{position:relative;width:min(94vw,1020px);height:min(74vh,780px);margin-top:6px}
+  .stack .pol{position:absolute;inset:0;margin:auto;width:min(90vw,880px);height:100%;background:#fff;padding:16px 16px 12px;border-radius:6px;box-shadow:0 24px 60px rgba(60,45,20,.38);opacity:0;animation:drop .85s cubic-bezier(.25,1.25,.4,1) forwards}
+  .stack .pol::before{content:"";position:absolute;top:-14px;left:50%;width:130px;height:32px;margin-left:-65px;background:rgba(245,197,66,.55);border-left:1px dashed rgba(0,0,0,.18);border-right:1px dashed rgba(0,0,0,.18);transform:rotate(-3deg);z-index:2}
+  .stack .pol img,.stack .pol video{width:100%;height:calc(100% - 96px);object-fit:cover;border-radius:4px;background:#000;display:block}
+  .stack .pol .cap{font-size:2.1rem;line-height:1.05;text-align:center;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stack .pol .who{text-align:center;color:var(--muted);font-size:1rem}
+  .reveal-bar{display:flex;gap:14px;align-items:center;margin-top:14px}
+  .reveal-count{font-weight:800;font-size:1.15rem}
+  @keyframes drop{0%{opacity:0;transform:translateY(-78vh) rotate(-9deg) scale(.92)}55%{opacity:1}100%{opacity:1;transform:translate(var(--x,0px),var(--y,0px)) rotate(var(--tilt,0deg)) scale(1)}}
   .fs-close{position:fixed;top:16px;right:16px;z-index:61}
 </style>
 </head>
@@ -164,7 +164,7 @@
       <p class="gouter-status open" id="gouterStatus">État des envois : …</p>
       <div class="gouter-actions">
         <button class="btn btn-primary" id="qrButton" type="button">📱 QR code en grand</button>
-        <button class="btn btn-primary" id="revealButton" type="button">✨ Reveal : le mur de polaroids</button>
+        <button class="btn btn-primary" id="revealButton" type="button">✨ Reveal : les polaroids en grand</button>
         <button class="btn btn-ghost" id="toggleGouterButton" type="button">🔒 Fermer le goûter</button>
         <button class="btn btn-ghost" id="gouterRefreshButton" type="button">Actualiser</button>
         <button class="btn btn-ghost" id="changePinButton" type="button">🔐 Changer mon code</button>
@@ -217,7 +217,11 @@
 <div class="fullscreen" id="revealOverlay">
   <button class="btn btn-ghost fs-close" id="revealClose" type="button">Fermer ✕</button>
   <h2>notre goûter 🎉📸</h2>
-  <div class="wall" id="revealWall"></div>
+  <div class="stack" id="revealWall"></div>
+  <div class="reveal-bar">
+    <span class="reveal-count" id="revealCount"></span>
+    <button class="btn btn-ghost" id="revealReplay" type="button">↻ Rejouer</button>
+  </div>
 </div>
 
 <div class="stage" id="stage" aria-live="polite">
@@ -536,27 +540,38 @@
   }
   $('qrButton').addEventListener('click', ()=>openFullscreen('qrOverlay'));
   $('qrClose').addEventListener('click', ()=>closeFullscreen('qrOverlay'));
-  $('revealButton').addEventListener('click', async ()=>{
+  let revealTimer = null;
+  async function playReveal(){
     await loadDeposits();
     const list = gouterDeposits();
-    if(!list.length){ alert('Aucune photo du goûter pour l’instant : le mur est vide !'); return; }
-    $('revealWall').className = 'wall' + (list.length > 12 ? ' dense' : '');
+    if(!list.length){ alert('Aucune photo du goûter pour l’instant : la pile est vide !'); return; }
+    const xs = [-30,-14,0,16,30,-22,10,-8,24,-18];
+    const ys = [-12,8,-6,12,0,14,-10,6,-14,10];
     $('revealWall').innerHTML = list.map((d,i)=>{
-      const tilt = (i % 2 ? 1 : -1) * (1 + (i % 3));
+      const tilt = (i % 2 ? 1 : -1) * (1.5 + (i % 4));
       const media = d.type === 'video'
         ? `<video src="${d.mediaUrl}" autoplay muted loop playsinline></video>`
         : `<img alt="Photo du goûter par ${escapeHtml(d.prenom)}" src="${d.mediaUrl}">`;
-      return `<article class="pol" style="--tilt:${tilt}deg;animation-delay:${(i*0.18).toFixed(2)}s">
+      return `<article class="pol" style="--tilt:${tilt}deg;--x:${xs[i%xs.length]}px;--y:${ys[i%ys.length]}px;z-index:${i+1};animation-delay:${(i*0.9).toFixed(2)}s">
         ${media}
-        ${gouterCaption(d) ? `<div class="cap">${escapeHtml(gouterCaption(d))}</div>` : ''}
+        ${gouterCaption(d) ? `<div class="cap">${escapeHtml(gouterCaption(d))}</div>` : '<div class="cap">&nbsp;</div>'}
         <div class="who">${escapeHtml(d.prenom)}</div>
       </article>`;
     }).join('');
     openFullscreen('revealOverlay');
-    $('revealOverlay').scrollTop = 0;
-  });
+    clearInterval(revealTimer);
+    const started = Date.now();
+    const tick = ()=>{
+      const shown = Math.min(list.length, Math.floor((Date.now()-started)/900) + 1);
+      $('revealCount').textContent = shown + ' / ' + list.length + ' polaroids';
+      if(shown >= list.length) clearInterval(revealTimer);
+    };
+    tick(); revealTimer = setInterval(tick, 200);
+  }
+  $('revealButton').addEventListener('click', playReveal);
+  $('revealReplay').addEventListener('click', playReveal);
   $('revealClose').addEventListener('click', ()=>{
-    document.querySelectorAll('#revealWall video').forEach(v=>v.pause());
+    clearInterval(revealTimer); document.querySelectorAll('#revealWall video').forEach(v=>v.pause());
     closeFullscreen('revealOverlay');
   });
   setInterval(()=>{ if(!$('adminCard').hidden) loadDeposits(); }, 30000);
