@@ -102,6 +102,8 @@
     <div class="coffret-head"><h2 style="margin:0">Tes souvenirs du goûter</h2><span class="badge" id="coffretBadge">0 élément</span></div>
     <p class="empty" id="emptyBox">Vide pour l’instant. À toi de jouer 📸</p>
     <div class="items" id="items"></div>
+    <label for="name2" style="display:block;margin-top:18px">Ton prénom (pour savoir à qui sont ces souvenirs)</label>
+    <input id="name2" type="text" autocomplete="given-name" maxlength="40" placeholder="Ex. Léa">
     <label class="consent">
       <input id="consent" type="checkbox">
       <span>J’accepte que lou voie mes photos et vidéos pour préparer la révélation de la capsule en classe en fin d’année.</span>
@@ -363,8 +365,8 @@
   $('sealButton').addEventListener('click', async ()=>{
     clearError();
     if(!(await checkGouterState())) return showError('Le goûter est terminé : les envois sont fermés. Tes souvenirs déjà envoyés sont bien dans la capsule.');
-    const name = $('name').value.trim();
-    if(!name) return showError('Il manque ton prénom : on veut savoir qui a pris ces souvenirs.');
+    const name = ($('name').value.trim() || $('name2').value.trim() || (localStorage.getItem('capsule209-prenom') || '').trim());
+    if(!name){ showError('Il manque ton prénom : écris-le juste au-dessus du bouton Envoyer.'); $('name2').focus(); $('name2').scrollIntoView({behavior:'smooth', block:'center'}); return; }
     if(!coffret.length) return showError('Tu n’as encore rien pris : une petite photo pour commencer ?');
     if(!$('consent').checked) return showError('Coche la case d’accord, puis on envoie dans la capsule.');
     try{ localStorage.setItem('capsule209-prenom', name); }catch(e){}
@@ -406,11 +408,17 @@
     $('composer').scrollIntoView({behavior:'smooth'});
   });
 
-  $('name').addEventListener('input', ()=>{
-    try{ localStorage.setItem('capsule209-prenom', $('name').value.trim()); }catch(e){}
+  function syncName(from){
+    const v = from.value;
+    if(from.id === 'name') $('name2').value = v; else $('name').value = v;
+    try{ localStorage.setItem('capsule209-prenom', v.trim()); }catch(e){}
+  }
+  ['input','change','keyup','blur'].forEach(ev=>{
+    $('name').addEventListener(ev, e=>syncName(e.target));
+    $('name2').addEventListener(ev, e=>syncName(e.target));
   });
   const savedName = localStorage.getItem('capsule209-prenom');
-  if(savedName) $('name').value = savedName;
+  if(savedName){ $('name').value = savedName; $('name2').value = savedName; }
   restoreDraft().then(renderCoffret);
   renderCoffret();
 })();

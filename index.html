@@ -143,6 +143,8 @@
     <div class="coffret-head"><h2 style="margin:0">Ton coffret</h2><span class="badge" id="coffretBadge">0 élément</span></div>
     <p class="empty" id="emptyBox">Vide pour l’instant.</p>
     <div class="items" id="items"></div>
+    <label for="name2" style="display:block;margin-top:18px">Ton prénom (pour savoir à qui sont ces souvenirs)</label>
+    <input id="name2" type="text" autocomplete="given-name" maxlength="40" placeholder="Ex. Léa">
     <label class="consent">
       <input id="consent" type="checkbox">
       <span>J’accepte que lou voie mes dépôts pour préparer la révélation en classe en fin d’année.</span>
@@ -555,8 +557,8 @@
 
   $('sealButton').addEventListener('click', async ()=>{
     clearError();
-    const name = $('name').value.trim();
-    if(!name) return showError('Il manque ton prénom : on veut savoir qui a laissé ces souvenirs.');
+    const name = ($('name').value.trim() || $('name2').value.trim() || (localStorage.getItem('capsule209-prenom') || '').trim());
+    if(!name){ showError('Il manque ton prénom : écris-le juste au-dessus du bouton Sceller.'); $('name2').focus(); $('name2').scrollIntoView({behavior:'smooth', block:'center'}); return; }
     if(!coffret.length) return showError('Ton coffret est vide : ajoute au moins un souvenir.');
     if(!$('consent').checked) return showError('Coche la case d’accord, puis on scelle.');
     if(!vaultReady()) return showError('Le coffre de la classe n’est pas encore branché. Préviens lou, et garde ton coffret ouvert en attendant.');
@@ -605,13 +607,19 @@
     updateCount();
     try{ localStorage.setItem('capsule209-texte-en-cours', $('content').value); }catch(e){}
   });
-  $('name').addEventListener('input', ()=>{
-    try{ localStorage.setItem('capsule209-prenom', $('name').value.trim()); }catch(e){}
+  function syncName(from){
+    const v = from.value;
+    if(from.id === 'name') $('name2').value = v; else $('name').value = v;
+    try{ localStorage.setItem('capsule209-prenom', v.trim()); }catch(e){}
+  }
+  ['input','change','keyup','blur'].forEach(ev=>{
+    $('name').addEventListener(ev, e=>syncName(e.target));
+    $('name2').addEventListener(ev, e=>syncName(e.target));
   });
   const draftText = localStorage.getItem('capsule209-texte-en-cours');
   if(draftText){ $('content').value = draftText; updateCount(); }
   const savedName = localStorage.getItem('capsule209-prenom');
-  if(savedName) $('name').value = savedName;
+  if(savedName){ $('name').value = savedName; $('name2').value = savedName; }
   $('content').addEventListener('keydown', e=>{ if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('addButton').click(); });
   setType('message');
   restoreDraft().then(renderCoffret);
