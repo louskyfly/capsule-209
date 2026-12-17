@@ -424,5 +424,25 @@
   renderCoffret();
 })();
 </script>
+
+<!-- Interrupteur ON/OFF du hub de lou : OFF = activité fermée, aucun envoi possible. -->
+<script src="https://louskyfly.github.io/evenements-classe/vendor/mqtt.min.js"></script>
+<script>
+(function(){
+  var overlay=document.createElement("div");
+  overlay.style.cssText="display:none;position:fixed;inset:0;z-index:100001;background:#10131f;color:#fff;place-items:center;text-align:center;padding:24px;font-family:system-ui,sans-serif";
+  overlay.innerHTML='<main><div style="font-size:72px">🔒</div><h1 style="font-size:36px;margin:10px 0">Activité fermée par lou</h1><p style="color:#c9d1ff;font-size:20px">Attends : lou rouvrira le lien quand ce sera le moment.<br>Reste sur cette page, ça se débloquera tout seul.</p></main>';
+  document.body.appendChild(overlay);
+  if(typeof mqtt==="undefined")return;
+  ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"].forEach(function(url,i){
+    try{
+      var c=mqtt.connect(url,{clientId:"capsule209-gouter-"+Math.random().toString(36).slice(2,9)+"-"+i,keepalive:30,reconnectPeriod:3000,connectTimeout:8000});
+      c.on("connect",function(){c.subscribe("evenements209/liens/gouter");});
+      c.on("message",function(t,p){try{var m=JSON.parse(p.toString());
+        if(typeof m.ouvert==="boolean")overlay.style.display=m.ouvert?"none":"grid";}catch(e){}});
+    }catch(e){}
+  });
+})();
+</script>
 </body>
 </html>
