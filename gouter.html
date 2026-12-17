@@ -322,15 +322,16 @@
     throw lastError;
   }
   async function uploadMedia(name, item){
-    item = Object.assign({}, item, {file: await shrinkPhoto(item.file)});
+    item.file = await shrinkPhoto(item.file);
     const ext = (item.file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
-    const path = encodeURIComponent(name) + '/gouter-' + Date.now() + '-' + Math.random().toString(36).slice(2,9) + '.' + ext;
+    if(!item._path) item._path = encodeURIComponent(name) + '/gouter-' + Date.now() + '-' + Math.random().toString(36).slice(2,9) + '.' + ext;
+    const path = item._path;
     const res = await fetch(VAULT.url + '/storage/v1/object/capsule-media/' + path, {
       method:'POST',
       headers:{'apikey':VAULT.anonKey,'Authorization':'Bearer '+VAULT.anonKey,'Content-Type':item.file.type || 'application/octet-stream','x-upsert':'false'},
       body:item.file
     });
-    if(!res.ok) throw new Error('upload');
+    if(!res.ok && res.status !== 409) throw new Error('upload'); /* 409 = déjà dans le coffre */
     return path;
   }
   async function insertDeposit(name, item, mediaPath){

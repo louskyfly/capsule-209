@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ajouter des photos — Capsule 209</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#fff8ec;color:#33261a}
+main{max-width:640px;margin:auto;padding:24px 18px 48px}
+h1{font-size:clamp(30px,7vw,46px);margin:10px 0 6px}.sub{color:#7a6753;font-size:18px}
+.card{background:#fff;border:2px solid #ecd9bd;border-radius:24px;padding:22px;margin-top:20px;box-shadow:0 12px 32px #7a4a1a22}
+label{font-weight:800;display:block;margin:16px 0 6px}
+input[type=text],textarea{width:100%;padding:14px;border:2px solid #d9c39f;border-radius:14px;font-size:18px;font-family:inherit}
+input[type=file]{width:100%;padding:18px;border:2px dashed #c99b5f;border-radius:14px;background:#fff8ec;font-size:17px}
+button{width:100%;margin-top:20px;padding:17px;border:0;border-radius:999px;background:#e08a1e;color:#fff;font-weight:900;font-size:20px;cursor:pointer}
+button:disabled{opacity:.55}
+#etat{display:none;margin-top:18px;padding:16px;border-radius:16px;font-size:18px;font-weight:700}
+#etat.ok{display:block;background:#e7f7e9;border:2px solid #7fc98a}
+#etat.err{display:block;background:#fdecec;border:2px solid #f0a3a3}
+#etat.info{display:block;background:#fff3d6;border:2px solid #e8c87a}
+.sortir{display:inline-block;padding:11px 17px;border-radius:999px;background:#33261a;color:#fff;font-weight:800;text-decoration:none}
+.apercu{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.apercu img,.apercu video{width:96px;height:96px;object-fit:cover;border-radius:12px;border:4px solid #fff;box-shadow:0 4px 14px #0003}
+</style></head><body><main>
+<a class="sortir" href="https://louskyfly.github.io/evenements-classe/classe-209-fdfabb/">← Sortir · Animation 209</a>
+<h1>📸 Ajouter des photos</h1>
+<p class="sub">Pour toi, lou, depuis ta tablette. Elles partent directement dans le coffre-fort de la capsule, pour la fin d'année.</p>
+<div class="card">
+<label for="prenom">Ton prénom</label>
+<input type="text" id="prenom" value="Lucas" maxlength="40" autocomplete="off">
+<label for="fichiers">Photos ou vidéos (tu peux en choisir plusieurs)</label>
+<input type="file" id="fichiers" accept="image/*,video/*" multiple>
+<div class="apercu" id="apercu"></div>
+<label for="legende">Légende (optionnel, la même pour toutes)</label>
+<textarea id="legende" rows="2" placeholder="Ex. Goûter de Noël de la 209 🎄"></textarea>
+<button id="envoyer">🔒 Envoyer dans le coffre</button>
+<div id="etat" role="alert"></div>
+<p style="color:#7a6753">Dépôts déjà dans le coffre : <b id="compteur">…</b></p>
+</div>
+</main>
+<script>
+const VAULT={url:"https://zjpxruwhecvrarplkikb.supabase.co",anonKey:"sb_publishable_peYWdJYmpNowweSWMqD8MQ_UU4UrU8H"};
+const $=id=>document.getElementById(id);
+const entetes={'apikey':VAULT.anonKey,'Authorization':'Bearer '+VAULT.anonKey};
+let restants=[];
+function etat(type,msg){const e=$('etat');e.className=type;e.textContent=msg;e.scrollIntoView({behavior:'smooth',block:'center'});}
+async function compteur(){
+  try{const r=await fetch(VAULT.url+'/rest/v1/rpc/capsule_count',{method:'POST',headers:{...entetes,'Content-Type':'application/json'},body:'{}'});
+  if(!r.ok)throw 0;const n=await r.json();$('compteur').textContent=n;return n;}
+  catch(e){$('compteur').textContent='?';return null;}
+}
+$('fichiers').addEventListener('change',()=>{
+  restants=[...$('fichiers').files];
+  $('apercu').innerHTML='';
+  restants.forEach(f=>{
+    const u=URL.createObjectURL(f);
+    const el=document.createElement(f.type.startsWith('video/')?'video':'img');
+    el.src=u;if(el.tagName==='VIDEO')el.muted=true;
+    $('apercu').appendChild(el);
+  });
+  if(restants.length)etat('info',restants.length+' fichier(s) prêt(s). Appuie sur « Envoyer dans le coffre ».');
+});
+async function reduire(file){
+  if(!file.type.startsWith('image/')||file.type==='image/gif'||file.size<600*1024)return file;
+  try{const bmp=await createImageBitmap(file);
+    const s=Math.min(1,1800/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
+    if(b&&b.size<file.size)return new File([b],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'});
+  }catch(e){}
+  return file;
+}
+async function essai(fn){let err;for(let i=0;i<3;i++){try{return await fn();}catch(e){err=e;await new Promise(r=>setTimeout(r,1200*(i+1)));}}throw err;}
+async function envoyerUn(prenom,file,legende){
+  const f=await reduire(file);
+  const ext=(f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(!file._chemin)file._chemin=encodeURIComponent(prenom)+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'.'+ext;
+  await essai(async()=>{
+    const r=await fetch(VAULT.url+'/storage/v1/object/capsule-media/'+file._chemin,{method:'POST',
+      headers:{...entetes,'Content-Type':f.type||'application/octet-stream','x-upsert':'false'},body:f});
+    if(!r.ok&&r.status!==409)throw new Error('upload'); /* 409 = déjà envoyé, on continue */
+  });
+  await essai(async()=>{
+    const r=await fetch(VAULT.url+'/rest/v1/capsule_deposits',{method:'POST',
+      headers:{...entetes,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({prenom:prenom,type:f.type.startsWith('video/')?'video':'photo',
+        contenu:legende||'Photo ajoutée par lou',media_path:file._chemin,media_name:f.name})});
+    if(!r.ok)throw new Error('insert');
+  });
+}
+$('envoyer').addEventListener('click',async()=>{
+  const prenom=$('prenom').value.trim();
+  if(!prenom)return etat('err','Écris ton prénom, puis réessaie.');
+  if(!restants.length)return etat('err','Choisis au moins une photo ou une vidéo.');
+  const bouton=$('envoyer');bouton.disabled=true;
+  const avant=await compteur();const total=restants.length;let faits=0;
+  try{
+    for(const f of [...restants]){
+      etat('info','Envoi en cours… '+faits+' / '+total+' — ne ferme pas la page.');
+      await envoyerUn(prenom,f,$('legende').value.trim());
+      restants=restants.filter(x=>x!==f);faits++;
+    }
+    const apres=await compteur();
+    $('fichiers').value='';$('apercu').innerHTML='';
+    etat('ok','✅ C’est sauvegardé dans le coffre : '+total+' fichier(s) envoyé(s)'+
+      (avant!==null&&apres!==null?' (coffre passé de '+avant+' à '+apres+' dépôts)':'')+
+      '. Tu peux les vérifier dans ton admin capsule.');
+  }catch(e){
+    etat('err','⚠️ '+(faits?faits+' fichier(s) déjà sauvegardé(s), mais ':'')+
+      'l’envoi a coincé pour la suite. Vérifie ta connexion et appuie à nouveau sur Envoyer : ce qui reste est gardé ici, rien n’est perdu.');
+  }finally{bouton.disabled=false;}
+});
+compteur();
+</script></body></html>
